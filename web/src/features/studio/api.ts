@@ -150,7 +150,10 @@ export async function generateImages(
   return assets
 }
 
-/** Submit a video task and return its gateway task id. */
+/**
+ * Submit a video task and return its gateway task id. Status is still read
+ * from `/v1/video/generations/:id`, the generic task query for every task.
+ */
 export async function submitVideo(
   apiKey: string,
   params: VideoGenerationParams
@@ -160,10 +163,15 @@ export async function submitVideo(
     prompt: params.prompt,
     size: params.size,
     duration: params.duration,
+    // OpenAI video protocol field; models that read `duration` ignore it.
+    seconds: String(params.duration),
   }
   if (params.image) payload.images = [params.image]
 
-  const body = await relayRequest(apiKey, '/v1/video/generations', {
+  // `/v1/videos` is the OpenAI video protocol endpoint. Task plugins (for
+  // example Alibaba Wan) only claim models there, and models no plugin claims
+  // fall back to the built-in task relay, so it serves both kinds.
+  const body = await relayRequest(apiKey, '/v1/videos', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
