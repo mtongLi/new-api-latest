@@ -35,6 +35,14 @@ export function isForcedVideoModel(name: string): boolean {
   return FORCED_VIDEO_NAME_PATTERN.test(name)
 }
 
+// Music models are served by the Suno plugin, which no catalog type describes.
+const MUSIC_NAME_PATTERN = /(suno|music)/i
+
+/** Whether a model name marks it as a music model. */
+export function isMusicModel(name: string): boolean {
+  return MUSIC_NAME_PATTERN.test(name)
+}
+
 // Used only when the model catalog has no endpoint metadata for a model,
 // e.g. the public model square is disabled.
 const VIDEO_NAME_PATTERN =
@@ -69,15 +77,17 @@ function endpointsByModelName(
 /**
  * Media kind of a model, the single rule behind the image and video pages.
  *
- * Names containing "video" or "seedance" are always video models. Otherwise
- * catalog endpoint types win; models missing from the catalog fall back to a
- * name heuristic. `null` means the model is neither.
+ * Names containing "video" or "seedance" are always video models, and names
+ * containing "suno" or "music" are always music models. Otherwise catalog
+ * endpoint types win; models missing from the catalog fall back to a name
+ * heuristic. `null` means the model is none of them.
  */
 function mediaKindOf(
   name: string,
   endpointsByModel: Map<string, string[]>
 ): StudioModelKind | null {
   if (isForcedVideoModel(name)) return 'video'
+  if (isMusicModel(name)) return 'music'
   const endpoints = endpointsByModel.get(name)
   return endpoints ? kindFromEndpoints(endpoints) : kindFromName(name)
 }
@@ -120,7 +130,7 @@ export function classifyStudioModels(
 ): StudioModelGroups {
   const endpointsByModel = endpointsByModelName(catalog)
 
-  const groups: StudioModelGroups = { image: [], video: [] }
+  const groups: StudioModelGroups = { image: [], video: [], music: [] }
   const seen = new Set<string>()
   for (const name of availableModels) {
     if (!name || seen.has(name)) continue
@@ -130,5 +140,6 @@ export function classifyStudioModels(
   }
   groups.image.sort((a, b) => a.localeCompare(b))
   groups.video.sort((a, b) => a.localeCompare(b))
+  groups.music.sort((a, b) => a.localeCompare(b))
   return groups
 }

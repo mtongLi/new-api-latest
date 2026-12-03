@@ -23,10 +23,18 @@ import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { useStudioHistoryStore } from '@/stores/studio-history-store'
 
-import { fetchVideoTask, generateImages, submitVideo } from '../api'
-import { VIDEO_POLL_INTERVAL_MS } from '../constants'
+import {
+  fetchMusicTask,
+  fetchVideoTask,
+  generateImages,
+  submitMusic,
+  submitVideo,
+} from '../api'
+import { MUSIC_POLL_INTERVAL_MS, VIDEO_POLL_INTERVAL_MS } from '../constants'
 import type {
   ImageGenerationParams,
+  MusicGenerationParams,
+  StudioAsset,
   StudioJob,
   VideoGenerationParams,
 } from '../types'
@@ -45,16 +53,20 @@ function errorMessage(error: unknown): string {
     : t('Generation failed')
 }
 
-function isActiveVideoJob(job: StudioJob): boolean {
+function isActiveTaskJob(job: StudioJob): boolean {
   return (
-    job.mode === 'video' &&
+    (job.mode === 'video' || job.mode === 'music') &&
     job.taskId != null &&
     job.tokenId != null &&
     (job.status === 'pending' || job.status === 'running')
   )
 }
 
-/** Submit creations and keep unfinished video tasks in sync. */
+/**
+ * Submit creations and keep unfinished video and music tasks in sync by
+ * polling the gateway. Music tasks live longer than video ones, so they are
+ * polled less often.
+ */
 export function useStudioGeneration(
   tokenId: number | undefined,
   apiKey: string | undefined
@@ -119,38 +131,93 @@ export function useStudioGeneration(
     [addJob, apiKey, tokenId, updateJob]
   )
 
-  // Poll every unfinished video task, including ones restored from history.
-  // Visitors never poll: resolving a token key needs a session.
+  const createMusic = useCallback(
+    async (params: MusicGenerationParams, summary: string) => {
+      if (!apiKey || tokenId == null) return
+      const id = createJobId()
+      addJob({
+        id,
+        mode: 'music',
+        model: params.model,
+        prompt: params.prompt,
+        status: 'pending',
+        createdAt: Date.now(),
+        summary,
+        tokenId,
+        assets: [],
+      })
+      try {
+        const taskId = await submitMusic(apiKey, params)
+        updateJob(id, { taskId })
+      } catch (error) {
+        const message = errorMessage(error)
+        updateJob(id, { status: 'failed', error: message })
+        toast.error(message)
+      }
+    },
+    [addJob, apiKey, tokenId, updateJob]
+  )
+
+  // Poll every unfinished video or music task, including ones restored from
+  // history. Visitors never poll: resolving a token key needs a session.
   const jobsRef = useRef(jobs)
   jobsRef.current = jobs
-  const hasActiveVideo = isAuthed && jobs.some(isActiveVideoJob)
+  const hasActiveTask = isAuthed && jobs.some(isActiveTaskJob)
 
   useEffect(() => {
-    if (!hasActiveVideo) return
+    if (!hasActiveTask) return
     const controller = new AbortController()
     let polling = false
+
+    const pollJob = async (job: StudioJob) => {
+      const key = await resolveKey(job.tokenId as number)
+      if (job.mode === 'music') {
+        const snapshot = await fetchMusicTask(
+          key,
+          job.taskId as string,
+          controller.signal
+        )
+        const assets: StudioAsset[] = snapshot.songs.map((song) => ({
+          url: song.audioUrl,
+          coverUrl: song.coverUrl,
+          title: song.title,
+          tags: song.tags,
+          lyrics: song.lyrics,
+        }))
+        updateJob(job.id, {
+          status: snapshot.status,
+          progress: snapshot.progress,
+          assets: assets.length > 0 ? assets : job.assets,
+          error:
+            snapshot.status === 'failed'
+              ? (snapshot.error ?? t('Generation failed'))
+              : undefined,
+        })
+        return
+      }
+      const snapshot = await fetchVideoTask(
+        key,
+        job.taskId as string,
+        controller.signal
+      )
+      updateJob(job.id, {
+        status: snapshot.status,
+        progress: snapshot.progress,
+        assets: snapshot.url ? [{ url: snapshot.url }] : job.assets,
+        error:
+          snapshot.status === 'failed'
+            ? (snapshot.error ?? t('Generation failed'))
+            : undefined,
+      })
+    }
 
     const poll = async () => {
       if (polling) return
       polling = true
       try {
-        for (const job of jobsRef.current.filter(isActiveVideoJob)) {
+        for (const job of jobsRef.current.filter(isActiveTaskJob)) {
           try {
-            const key = await resolveKey(job.tokenId as number)
-            const snapshot = await fetchVideoTask(
-              key,
-              job.taskId as string,
-              controller.signal
-            )
-            updateJob(job.id, {
-              status: snapshot.status,
-              progress: snapshot.progress,
-              assets: snapshot.url ? [{ url: snapshot.url }] : job.assets,
-              error:
-                snapshot.status === 'failed'
-                  ? (snapshot.error ?? t('Generation failed'))
-                  : undefined,
-            })
+            await pollJob(job)
           } catch (error) {
             if (controller.signal.aborted) return
             // Keep polling on transient errors; a missing task or revoked
@@ -170,12 +237,15 @@ export function useStudioGeneration(
     }
 
     void poll()
-    const timer = window.setInterval(() => void poll(), VIDEO_POLL_INTERVAL_MS)
+    const timer = window.setInterval(
+      () => void poll(),
+      Math.min(VIDEO_POLL_INTERVAL_MS, MUSIC_POLL_INTERVAL_MS)
+    )
     return () => {
       controller.abort()
       window.clearInterval(timer)
     }
-  }, [hasActiveVideo, resolveKey, updateJob])
+  }, [hasActiveTask, resolveKey, updateJob])
 
-  return { createImage, createVideo }
+  return { createImage, createVideo, createMusic }
 }

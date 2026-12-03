@@ -18,8 +18,10 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import {
   Clapperboard,
+  Film,
   ImageIcon,
   MessageSquareText,
+  Music,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -34,6 +36,8 @@ export const STUDIO_VIEWS: {
   { value: 'text', labelKey: 'Text generation', icon: MessageSquareText },
   { value: 'image', labelKey: 'Image generation', icon: ImageIcon },
   { value: 'video', labelKey: 'Video generation', icon: Clapperboard },
+  { value: 'music', labelKey: 'Music generation', icon: Music },
+  { value: 'drama', labelKey: 'Short drama', icon: Film },
 ]
 
 export function isStudioView(value: unknown): value is StudioView {
@@ -80,3 +84,13 @@ export const STUDIO_HISTORY_LIMIT = 60
 
 export const IMAGE_ENDPOINT_TYPE = 'image-generation'
 export const VIDEO_ENDPOINT_TYPE = 'openai-video'
+export const MUSIC_STYLE_SUGGESTIONS = [
+  'Pop', 'R&B', 'Lo-fi', 'Jazz', 'Electronic', 'Hip-hop', 'Classical',
+  'Rock', 'Folk', 'Cinematic', 'Ambient', 'Country', 'Punk', 'Latin',
+]
+
+/** Interval between Suno task status checks. */
+export const MUSIC_POLL_INTERVAL_MS = 6000
+
+export const MUSIC_ENDPOINT_TYPE = 'music'
+export const DRAMA_ENDPOINT_TYPE = 'drama'

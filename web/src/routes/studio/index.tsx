@@ -24,7 +24,7 @@ import { parseHeaderNavModulesFromStatus } from '@/lib/nav-modules'
 import { statusQueryOptions } from '@/lib/status-query'
 
 const studioSearchSchema = z.object({
-  tab: z.enum(['image', 'video', 'text']).optional().catch(undefined),
+  tab: z.enum(['text', 'image', 'video', 'music', 'drama']).optional().catch(undefined),
 })
 
 export const Route = createFileRoute('/studio/')({

@@ -36,7 +36,7 @@ function renderRail(value: StudioView = 'text') {
 }
 
 describe('StudioModeRail', () => {
-  it('lists text, image and video generation from top to bottom in a vertical tab list', () => {
+  it('lists text, image, video, music generation and short drama from top to bottom in a vertical tab list', () => {
     renderRail()
 
     const tablist = screen.getByRole('tablist', { name: 'Creation mode' })
@@ -45,6 +45,8 @@ describe('StudioModeRail', () => {
       'Text generation',
       'Image generation',
       'Video generation',
+      'Music generation',
+      'Short drama',
     ])
   })
 

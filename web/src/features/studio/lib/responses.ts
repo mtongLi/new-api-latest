@@ -17,6 +17,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type {
+  MusicSong,
+  MusicTaskSnapshot,
   StudioAsset,
   StudioJobStatus,
   VideoTaskSnapshot,
@@ -124,4 +126,68 @@ export function parseVideoTask(body: unknown): VideoTaskSnapshot {
       asNonEmptyString(metadata?.url),
     error: extractErrorMessage(task),
   }
+}
+
+/** A Suno song entry, from `task.data` in a `/suno/fetch` response. */
+export type SunoSongRecord = {
+  id?: unknown
+  audio_url?: unknown
+  image_url?: unknown
+  title?: unknown
+  tags?: unknown
+  text?: unknown
+}
+
+function songRecords(value: unknown): SunoSongRecord[] {
+  if (Array.isArray(value)) return value.filter((item) => asRecord(item))
+  const record = asRecord(value)
+  if (!record) return []
+  // Older payloads wrap the clip list once more under a task envelope.
+  if (record.task_id !== undefined && record.data !== undefined) {
+    return songRecords(record.data)
+  }
+  return [record]
+}
+
+/**
+ * Normalize a music task query response: the Suno plugin returns its native
+ * envelope `{ code: 'success', data: TaskDto }`, where `data.data` holds the
+ * generated clips.
+ */
+export function parseMusicTask(body: unknown): MusicTaskSnapshot {
+  const record = asRecord(body)
+  const task = asRecord(record?.data) ?? record ?? {}
+  const progressValue = task.progress
+  const progress =
+    typeof progressValue === 'number'
+      ? `${progressValue}%`
+      : asNonEmptyString(progressValue)
+
+  const songs: MusicSong[] = []
+  for (const song of songRecords(task.data)) {
+    const audioUrl = asNonEmptyString(song.audio_url)
+    if (!audioUrl) continue
+    songs.push({
+      audioUrl,
+      coverUrl: asNonEmptyString(song.image_url),
+      title: asNonEmptyString(song.title),
+      tags: asNonEmptyString(song.tags),
+      lyrics: asNonEmptyString(song.text),
+    })
+  }
+
+  return {
+    status: normalizeTaskStatus(task.status),
+    progress,
+    songs,
+    error: extractErrorMessage(task) ?? asNonEmptyString(task.fail_reason),
+  }
+}
+
+/** Read the task id from a `/suno/submit/:action` response. */
+export function extractMusicTaskId(body: unknown): string | undefined {
+  const record = asRecord(body)
+  if (!record) return undefined
+  if (record.code !== undefined && record.code !== 'success') return undefined
+  return asNonEmptyString(record.data)
 }

@@ -31,7 +31,11 @@ describe('classifyStudioModels', () => {
       ]
     )
 
-    expect(groups).toEqual({ image: ['gpt-image-1'], video: ['kling-v2'] })
+    expect(groups).toEqual({
+      image: ['gpt-image-1'],
+      video: ['kling-v2'],
+      music: [],
+    })
   })
 
   it('excludes a model the catalog lists only with non-media endpoints even if its name looks like media', () => {
@@ -40,7 +44,7 @@ describe('classifyStudioModels', () => {
       [{ model_name: 'image-captioner', supported_endpoint_types: ['openai'] }]
     )
 
-    expect(groups).toEqual({ image: [], video: [] })
+    expect(groups).toEqual({ image: [], video: [], music: [] })
   })
 
   it('falls back to name matching when the catalog is unavailable', () => {
@@ -52,6 +56,7 @@ describe('classifyStudioModels', () => {
     expect(groups).toEqual({
       image: ['dall-e-3', 'flux-schnell'],
       video: ['sora-2'],
+      music: [],
     })
   })
 
@@ -72,9 +77,26 @@ describe('classifyStudioModels', () => {
       expect(groups).toEqual({
         image: [],
         video: ['doubao-seedance-1-0-pro', 'my-video-model'],
+        music: [],
       })
     }
   )
+
+  it('groups suno and music models under music even when the catalog lists a chat endpoint', () => {
+    const groups = classifyStudioModels(
+      ['suno_music', 'my-music-model', 'gpt-4o'],
+      [
+        { model_name: 'suno_music', supported_endpoint_types: ['openai'] },
+        { model_name: 'gpt-4o', supported_endpoint_types: ['openai'] },
+      ]
+    )
+
+    expect(groups).toEqual({
+      image: [],
+      video: [],
+      music: ['my-music-model', 'suno_music'],
+    })
+  })
 
   it('only returns models the token can call, sorted and without duplicates', () => {
     const groups = classifyStudioModels(
@@ -85,7 +107,11 @@ describe('classifyStudioModels', () => {
       ]
     )
 
-    expect(groups).toEqual({ image: ['seedream-4'], video: ['veo-3'] })
+    expect(groups).toEqual({
+      image: ['seedream-4'],
+      video: ['veo-3'],
+      music: [],
+    })
   })
 })
 
@@ -137,9 +163,12 @@ describe('selectTextModels', () => {
     ).toEqual(['gpt-4o'])
   })
 
-  it('drops uncatalogued models whose names mark them as image or video models', () => {
+  it('drops uncatalogued models whose names mark them as image, video or music models', () => {
     expect(
-      selectTextModels(['my-custom-llm', 'flux-dev', 'sora-2'], null)
+      selectTextModels(
+        ['my-custom-llm', 'flux-dev', 'sora-2', 'suno_lyrics'],
+        null
+      )
     ).toEqual(['my-custom-llm'])
   })
 

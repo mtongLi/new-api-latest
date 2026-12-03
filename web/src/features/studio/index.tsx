@@ -27,7 +27,9 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useStudioHistoryStore } from '@/stores/studio-history-store'
 
 import { StudioBackdrop } from './components/studio-backdrop'
+import { StudioDramaPanel } from './components/studio-drama-panel'
 import { StudioMediaPanel } from './components/studio-media-panel'
+import { StudioMusicPanel } from './components/studio-music-panel'
 import { StudioModeRail } from './components/studio-mode-rail'
 import { StudioTextPanel } from './components/studio-text-panel'
 import { isStudioView } from './constants'
@@ -89,6 +91,16 @@ export function Studio() {
         <TabsContent value='video' className='min-w-0'>
           <ViewEnter>
             <StudioMediaPanel mode='video' />
+          </ViewEnter>
+        </TabsContent>
+        <TabsContent value='music' className='min-w-0'>
+          <ViewEnter>
+            <StudioMusicPanel />
+          </ViewEnter>
+        </TabsContent>
+        <TabsContent value='drama' className='min-w-0'>
+          <ViewEnter>
+            <StudioDramaPanel />
           </ViewEnter>
         </TabsContent>
       </Tabs>

@@ -21,11 +21,15 @@ import { t } from 'i18next'
 import {
   extractErrorMessage,
   extractImageAssets,
+  extractMusicTaskId,
   extractVideoTaskId,
+  parseMusicTask,
   parseVideoTask,
 } from './lib/responses'
 import type {
   ImageGenerationParams,
+  MusicGenerationParams,
+  MusicTaskSnapshot,
   StudioAsset,
   VideoGenerationParams,
   VideoTaskSnapshot,
@@ -223,4 +227,54 @@ export async function fetchVideoContentUrl(
     )
   }
   return URL.createObjectURL(await response.blob())
+}
+
+/**
+ * Submit a song task to the Suno plugin and return its task id.
+ *
+ * Suno's own request shape: `gpt_description_prompt` drives inspiration mode,
+ * `prompt` carries custom lyrics, `tags` the style list.
+ */
+export async function submitMusic(
+  apiKey: string,
+  params: MusicGenerationParams
+): Promise<string> {
+  const payload: Record<string, unknown> = {
+    mv: 'chirp-v3-0',
+    make_instrumental: params.instrumental,
+  }
+  if (params.mode === 'inspiration') {
+    payload.gpt_description_prompt = params.prompt
+  } else {
+    payload.prompt = params.prompt
+    if (params.tags) payload.tags = params.tags
+  }
+  if (params.title) payload.title = params.title
+
+  const body = await relayRequest(apiKey, '/suno/submit/music', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  const taskId = extractMusicTaskId(body)
+  if (!taskId) {
+    throw new StudioRequestError(
+      extractErrorMessage(body) ?? t('The response contained no task id'),
+      200
+    )
+  }
+  return taskId
+}
+
+export async function fetchMusicTask(
+  apiKey: string,
+  taskId: string,
+  signal?: AbortSignal
+): Promise<MusicTaskSnapshot> {
+  const body = await relayRequest(
+    apiKey,
+    `/suno/fetch/${encodeURIComponent(taskId)}`,
+    { signal }
+  )
+  return parseMusicTask(body)
 }

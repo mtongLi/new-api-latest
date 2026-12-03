@@ -21,7 +21,9 @@ import { describe, expect, it } from 'vitest'
 import {
   extractErrorMessage,
   extractImageAssets,
+  extractMusicTaskId,
   extractVideoTaskId,
+  parseMusicTask,
   parseVideoTask,
 } from '../lib/responses'
 
@@ -117,5 +119,87 @@ describe('extractErrorMessage', () => {
     ['plain text body', 'Bad Gateway', 'Bad Gateway'],
   ])('reads the message from a %s', (_name, body, expected) => {
     expect(extractErrorMessage(body)).toBe(expected)
+  })
+})
+
+describe('extractMusicTaskId', () => {
+  it('reads the task id from a successful Suno submit response', () => {
+    expect(
+      extractMusicTaskId({ code: 'success', message: '', data: 'task_m1' })
+    ).toBe('task_m1')
+  })
+
+  it('returns undefined when the submit response reports a failure', () => {
+    expect(
+      extractMusicTaskId({ code: 'error', message: 'quota', data: 'x' })
+    ).toBeUndefined()
+  })
+})
+
+describe('parseMusicTask', () => {
+  it('maps a finished Suno task to its songs with cover, title, tags and lyrics', () => {
+    const snapshot = parseMusicTask({
+      code: 'success',
+      data: {
+        status: 'SUCCESS',
+        progress: '100%',
+        data: [
+          {
+            id: 'a',
+            audio_url: 'https://cdn.example.com/a.mp3',
+            image_url: 'https://cdn.example.com/a.jpg',
+            title: 'Night Drive',
+            tags: 'synthwave',
+            text: '[Verse] neon lights',
+          },
+          { id: 'b', audio_url: 'https://cdn.example.com/b.mp3' },
+          { id: 'c', title: 'lyrics only' },
+        ],
+      },
+    })
+
+    expect(snapshot.status).toBe('succeeded')
+    expect(snapshot.songs).toEqual([
+      {
+        audioUrl: 'https://cdn.example.com/a.mp3',
+        coverUrl: 'https://cdn.example.com/a.jpg',
+        title: 'Night Drive',
+        tags: 'synthwave',
+        lyrics: '[Verse] neon lights',
+      },
+      {
+        audioUrl: 'https://cdn.example.com/b.mp3',
+        coverUrl: undefined,
+        title: undefined,
+        tags: undefined,
+        lyrics: undefined,
+      },
+    ])
+  })
+
+  it('reads songs nested under a task envelope', () => {
+    const snapshot = parseMusicTask({
+      code: 'success',
+      data: {
+        status: 'SUCCESS',
+        data: {
+          task_id: 't',
+          data: [{ id: 'a', audio_url: 'https://cdn.example.com/a.mp3' }],
+        },
+      },
+    })
+
+    expect(snapshot.songs).toHaveLength(1)
+  })
+
+  it('maps a failed Suno task to failed with its fail reason', () => {
+    const snapshot = parseMusicTask({
+      code: 'success',
+      data: { status: 'FAILURE', fail_reason: 'content rejected', data: null },
+    })
+
+    expect(snapshot.status).toBe('failed')
+    expect(snapshot.error).toBe('content rejected')
+    expect(snapshot.songs).toEqual([])
   })
 })

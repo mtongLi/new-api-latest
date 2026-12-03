@@ -35,7 +35,6 @@ import {
   VIDEO_SHOWCASE,
   type MediaShowcaseExample,
 } from '../showcase'
-import type { StudioMode } from '../types'
 import { StudioComposer, type StudioComposerDraft } from './studio-composer'
 import { StudioGallery } from './studio-gallery'
 import { StudioHero } from './studio-hero'
@@ -45,7 +44,7 @@ import { StudioSignInDialog } from './studio-sign-in-dialog'
 import { StudioTokenSelect } from './studio-token-select'
 
 /** Image or video creation page: composer, creations and inspiration. */
-export function StudioMediaPanel(props: { mode: StudioMode }) {
+export function StudioMediaPanel(props: { mode: 'image' | 'video' }) {
   const { t } = useTranslation()
   const mode = props.mode
   const isAuthed = useAuthStore((s) => s.auth.user != null)

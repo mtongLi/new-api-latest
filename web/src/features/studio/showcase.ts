@@ -57,6 +57,16 @@ export const STUDIO_ACCENTS: Record<StudioView, StudioAccent> = {
     text: 'text-sky-500',
     glow: ['#22d3ee', '#3b82f6', '#14b8a6'],
   },
+  music: {
+    gradient: 'from-amber-400 via-orange-500 to-rose-500',
+    text: 'text-amber-500',
+    glow: ['#fbbf24', '#f97316', '#f43f5e'],
+  },
+  drama: {
+    gradient: 'from-emerald-400 via-teal-500 to-cyan-600',
+    text: 'text-emerald-500',
+    glow: ['#34d399', '#14b8a6', '#0891b2'],
+  },
 }
 
 /** Generative cover art: three colors and a composition. */
@@ -216,5 +226,72 @@ export const TEXT_SHOWCASE: TextShowcaseExample[] = [
     titleKey: 'Summarize a paper',
     promptKey:
       'Summarize the key ideas of the paper "Attention Is All You Need" in five bullet points.',
+  },
+]
+
+/** Music starters: an inspiration prompt plus the settings to send with it. */
+export type MusicShowcaseExample = {
+  id: string
+  titleKey: string
+  promptKey: string
+  tags: string
+  instrumental: boolean
+  art: ShowcaseArt
+}
+
+export const MUSIC_SHOWCASE: MusicShowcaseExample[] = [
+  {
+    id: 'summer-pop',
+    titleKey: 'Summer city pop',
+    promptKey:
+      'An upbeat city-pop song about driving along the coast at sunset, neon signs, and a feeling of freedom.',
+    tags: 'City Pop, Funk, Female Vocal, Upbeat',
+    instrumental: false,
+    art: { colors: ['#fbbf24', '#fb7185', '#38bdf8'], pattern: 'waves' },
+  },
+  {
+    id: 'lofi-study',
+    titleKey: 'Lo-fi study loop',
+    promptKey:
+      'A calm lo-fi hip-hop instrumental for late-night studying, soft vinyl crackle and mellow piano.',
+    tags: 'Lo-fi, Chill, Piano, Instrumental',
+    instrumental: true,
+    art: { colors: ['#94a3b8', '#8b5cf6', '#22d3ee'], pattern: 'orbs' },
+  },
+  {
+    id: 'guofeng',
+    titleKey: 'Guofeng ballad',
+    promptKey:
+      'A Chinese-style ballad about moonlight over an old city, guzheng and strings, gentle female vocals.',
+    tags: '国风, Guzheng, Ballad, Female Vocal',
+    instrumental: false,
+    art: { colors: ['#e2e8f0', '#10b981', '#ef4444'], pattern: 'rings' },
+  },
+  {
+    id: 'cyberpunk',
+    titleKey: 'Cyberpunk drive',
+    promptKey:
+      'A dark synthwave track for a night drive through a neon megacity, driving bass and arpeggios.',
+    tags: 'Synthwave, Electronic, Dark, Instrumental',
+    instrumental: true,
+    art: { colors: ['#a855f7', '#ec4899', '#22d3ee'], pattern: 'rings' },
+  },
+  {
+    id: 'love-acoustic',
+    titleKey: 'Acoustic love song',
+    promptKey:
+      'A warm acoustic guitar love song about missing someone on a rainy day, intimate male vocal.',
+    tags: 'Acoustic, Ballad, Male Vocal, Warm',
+    instrumental: false,
+    art: { colors: ['#fb923c', '#f43f5e', '#fde68a'], pattern: 'waves' },
+  },
+  {
+    id: 'epic-trailer',
+    titleKey: 'Epic trailer',
+    promptKey:
+      'A cinematic trailer cue with big drums, rising strings and a choir hit at the end.',
+    tags: 'Cinematic, Orchestral, Epic, Instrumental',
+    instrumental: true,
+    art: { colors: ['#f59e0b', '#6366f1', '#e2e8f0'], pattern: 'orbs' },
   },
 ]

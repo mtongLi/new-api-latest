@@ -17,11 +17,11 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 
-/** Media modes that produce history jobs. */
-export type StudioMode = 'image' | 'video'
+/** Modes that produce history jobs. */
+export type StudioMode = 'image' | 'video' | 'music'
 
 /** Every view of the studio, selected from the left rail. */
-export type StudioView = StudioMode | 'text'
+export type StudioView = StudioMode | 'text' | 'drama'
 
 export type StudioModelKind = StudioMode
 
@@ -33,6 +33,11 @@ export type StudioAsset = {
   url: string
   /** Data URLs are kept only for the current session, never persisted. */
   ephemeral?: boolean
+  // Music-specific optional enrichments
+  title?: string
+  coverUrl?: string
+  tags?: string
+  lyrics?: string
 }
 
 export type StudioJob = {
@@ -69,6 +74,35 @@ export type VideoGenerationParams = {
   duration: number
   /** Data URL of a first-frame reference image. */
   image?: string
+}
+
+export type MusicGenerationParams = {
+  model: string
+  /**
+   * Inspiration mode: a natural-language description; Suno writes the lyrics.
+   * Custom mode: the actual lyrics.
+   */
+  prompt: string
+  mode: 'inspiration' | 'custom'
+  title?: string
+  /** Comma-separated style tags, custom mode only. */
+  tags?: string
+  instrumental: boolean
+}
+
+export type MusicSong = {
+  audioUrl: string
+  coverUrl?: string
+  title?: string
+  tags?: string
+  lyrics?: string
+}
+
+export type MusicTaskSnapshot = {
+  status: StudioJobStatus
+  progress?: string
+  songs: MusicSong[]
+  error?: string
 }
 
 export type VideoTaskSnapshot = {

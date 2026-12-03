@@ -27,7 +27,7 @@ import { requireServerSuccess } from '@/lib/server-error-message'
 import { listTokenModels } from '../api'
 import { classifyStudioModels, type StudioModelGroups } from '../lib/models'
 
-const EMPTY_GROUPS: StudioModelGroups = { image: [], video: [] }
+const EMPTY_GROUPS: StudioModelGroups = { image: [], video: [], music: [] }
 
 /**
  * Public model catalog with endpoint metadata. Requested only when the model
