@@ -26,6 +26,15 @@ export type StudioCatalogEntry = {
 
 export type StudioModelGroups = Record<StudioModelKind, string[]>
 
+// Names that always mean a video model, even when the catalog lists the model
+// under other endpoint types.
+const FORCED_VIDEO_NAME_PATTERN = /(video|seedance)/i
+
+/** Whether a model name marks it as a video model regardless of the catalog. */
+export function isForcedVideoModel(name: string): boolean {
+  return FORCED_VIDEO_NAME_PATTERN.test(name)
+}
+
 // Used only when the model catalog has no endpoint metadata for a model,
 // e.g. the public model square is disabled.
 const VIDEO_NAME_PATTERN =
@@ -45,6 +54,34 @@ function kindFromName(name: string): StudioModelKind | null {
   return null
 }
 
+function endpointsByModelName(
+  catalog: StudioCatalogEntry[] | null | undefined
+): Map<string, string[]> {
+  const endpointsByModel = new Map<string, string[]>()
+  for (const entry of catalog ?? []) {
+    if (entry.supported_endpoint_types?.length) {
+      endpointsByModel.set(entry.model_name, entry.supported_endpoint_types)
+    }
+  }
+  return endpointsByModel
+}
+
+/**
+ * Media kind of a model, the single rule behind the image and video pages.
+ *
+ * Names containing "video" or "seedance" are always video models. Otherwise
+ * catalog endpoint types win; models missing from the catalog fall back to a
+ * name heuristic. `null` means the model is neither.
+ */
+function mediaKindOf(
+  name: string,
+  endpointsByModel: Map<string, string[]>
+): StudioModelKind | null {
+  if (isForcedVideoModel(name)) return 'video'
+  const endpoints = endpointsByModel.get(name)
+  return endpoints ? kindFromEndpoints(endpoints) : kindFromName(name)
+}
+
 // Endpoint types served by the chat playground.
 const TEXT_ENDPOINT_TYPES = new Set([
   'openai',
@@ -54,22 +91,19 @@ const TEXT_ENDPOINT_TYPES = new Set([
 ])
 
 /**
- * Keep the models usable for text chat. A model the catalog describes only
- * with non-chat endpoints (image, video, embeddings, ...) is dropped; models
- * without catalog metadata are kept because chat is the default endpoint.
+ * Keep the models usable for text chat. Every model the image or video page
+ * would list is dropped, as is a model the catalog describes only with
+ * non-chat endpoints (embeddings, rerank, ...). Other models without catalog
+ * metadata are kept because chat is the default endpoint.
  */
 export function selectTextModels<T extends string | { value: string }>(
   models: T[],
   catalog: StudioCatalogEntry[] | null | undefined
 ): T[] {
-  const endpointsByModel = new Map<string, string[]>()
-  for (const entry of catalog ?? []) {
-    if (entry.supported_endpoint_types?.length) {
-      endpointsByModel.set(entry.model_name, entry.supported_endpoint_types)
-    }
-  }
+  const endpointsByModel = endpointsByModelName(catalog)
   return models.filter((model) => {
     const name = typeof model === 'string' ? model : model.value
+    if (mediaKindOf(name, endpointsByModel)) return false
     const endpoints = endpointsByModel.get(name)
     return !endpoints || endpoints.some((type) => TEXT_ENDPOINT_TYPES.has(type))
   })
@@ -78,28 +112,20 @@ export function selectTextModels<T extends string | { value: string }>(
 /**
  * Split the models a token may call into image and video groups.
  *
- * Catalog endpoint types win; a model the catalog describes with only other
- * endpoint types (chat, embeddings, ...) is excluded. Models missing from the
- * catalog fall back to a name heuristic.
+ * See `mediaKindOf` for the rule; models that are neither are excluded.
  */
 export function classifyStudioModels(
   availableModels: string[],
   catalog: StudioCatalogEntry[] | null | undefined
 ): StudioModelGroups {
-  const endpointsByModel = new Map<string, string[]>()
-  for (const entry of catalog ?? []) {
-    if (entry.supported_endpoint_types?.length) {
-      endpointsByModel.set(entry.model_name, entry.supported_endpoint_types)
-    }
-  }
+  const endpointsByModel = endpointsByModelName(catalog)
 
   const groups: StudioModelGroups = { image: [], video: [] }
   const seen = new Set<string>()
   for (const name of availableModels) {
     if (!name || seen.has(name)) continue
     seen.add(name)
-    const endpoints = endpointsByModel.get(name)
-    const kind = endpoints ? kindFromEndpoints(endpoints) : kindFromName(name)
+    const kind = mediaKindOf(name, endpointsByModel)
     if (kind) groups[kind].push(name)
   }
   groups.image.sort((a, b) => a.localeCompare(b))

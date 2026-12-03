@@ -55,6 +55,27 @@ describe('classifyStudioModels', () => {
     })
   })
 
+  it.each([
+    ['openai'],
+    ['image-generation'],
+  ])(
+    'treats names containing video or seedance as video even when the catalog lists %s',
+    (endpoint) => {
+      const groups = classifyStudioModels(
+        ['doubao-seedance-1-0-pro', 'my-video-model'],
+        [
+          { model_name: 'doubao-seedance-1-0-pro', supported_endpoint_types: [endpoint] },
+          { model_name: 'my-video-model', supported_endpoint_types: [endpoint] },
+        ]
+      )
+
+      expect(groups).toEqual({
+        image: [],
+        video: ['doubao-seedance-1-0-pro', 'my-video-model'],
+      })
+    }
+  )
+
   it('only returns models the token can call, sorted and without duplicates', () => {
     const groups = classifyStudioModels(
       ['veo-3', 'seedream-4', 'veo-3', ''],
@@ -84,6 +105,42 @@ describe('selectTextModels', () => {
         catalog
       )
     ).toEqual(['gpt-4o', 'claude-sonnet'])
+  })
+
+  it('drops video and seedance models even when the catalog lists a chat endpoint', () => {
+    expect(
+      selectTextModels(
+        ['gpt-4o', 'qwen-video-chat', 'Seedance-Lite'],
+        [
+          { model_name: 'qwen-video-chat', supported_endpoint_types: ['openai'] },
+          { model_name: 'Seedance-Lite', supported_endpoint_types: ['openai'] },
+        ]
+      )
+    ).toEqual(['gpt-4o'])
+  })
+
+  it('drops models the image or video page lists even when the catalog also lists a chat endpoint', () => {
+    expect(
+      selectTextModels(
+        ['gpt-4o', 'gemini-2.5-flash-image', 'kling-chat'],
+        [
+          {
+            model_name: 'gemini-2.5-flash-image',
+            supported_endpoint_types: ['gemini', 'image-generation'],
+          },
+          {
+            model_name: 'kling-chat',
+            supported_endpoint_types: ['openai', 'openai-video'],
+          },
+        ]
+      )
+    ).toEqual(['gpt-4o'])
+  })
+
+  it('drops uncatalogued models whose names mark them as image or video models', () => {
+    expect(
+      selectTextModels(['my-custom-llm', 'flux-dev', 'sora-2'], null)
+    ).toEqual(['my-custom-llm'])
   })
 
   it('keeps models without catalog metadata because chat is the default endpoint', () => {
