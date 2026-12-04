@@ -25,7 +25,11 @@ import { getModuleAccessFromStatus } from '@/lib/nav-modules'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { listTokenModels } from '../api'
-import { classifyStudioModels, type StudioModelGroups } from '../lib/models'
+import {
+  classifyStudioModels,
+  selectTextModels,
+  type StudioModelGroups,
+} from '../lib/models'
 
 const EMPTY_GROUPS: StudioModelGroups = { image: [], video: [], music: [] }
 
@@ -88,8 +92,19 @@ export function useStudioModels(options: UseStudioModelsOptions) {
     return classifyStudioModels(modelsQuery.data, catalogQuery.data)
   }, [options.isAuthed, modelsQuery.data, catalogQuery.data])
 
+  // Chat models for features that call the text API with the same token.
+  const textModels = useMemo(() => {
+    const names = options.isAuthed
+      ? (modelsQuery.data ?? [])
+      : (catalogQuery.data ?? []).map((entry) => entry.model_name)
+    return selectTextModels(names, catalogQuery.data).sort((a, b) =>
+      a.localeCompare(b)
+    )
+  }, [options.isAuthed, modelsQuery.data, catalogQuery.data])
+
   return {
     groups,
+    textModels,
     isLoading: modelsQuery.isLoading || catalogQuery.isLoading,
     error: modelsQuery.error,
   }

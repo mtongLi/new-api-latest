@@ -23,8 +23,10 @@ import {
   extractImageAssets,
   extractMusicTaskId,
   extractVideoTaskId,
+  extractYinchaoMusicTaskId,
   parseMusicTask,
   parseVideoTask,
+  parseYinchaoMusicTask,
 } from '../lib/responses'
 
 describe('extractImageAssets', () => {
@@ -201,5 +203,98 @@ describe('parseMusicTask', () => {
     expect(snapshot.status).toBe('failed')
     expect(snapshot.error).toBe('content rejected')
     expect(snapshot.songs).toEqual([])
+  })
+})
+
+describe('extractYinchaoMusicTaskId', () => {
+  it('reads the id from a 音潮 submission whose choices are still empty', () => {
+    expect(
+      extractYinchaoMusicTaskId({
+        id: 'task_y1',
+        task_type: 'normal',
+        choices: [],
+        create_at: 1710000000,
+      })
+    ).toBe('task_y1')
+  })
+
+  it('returns undefined when the submission carries no id', () => {
+    expect(extractYinchaoMusicTaskId({ choices: [] })).toBeUndefined()
+  })
+})
+
+describe('parseYinchaoMusicTask', () => {
+  it('maps finished songs to succeeded with their audio URLs and lyrics', () => {
+    const snapshot = parseYinchaoMusicTask({
+      id: 'task_y1',
+      task_type: 'normal',
+      choices: [
+        {
+          id: 's1',
+          status: 'done',
+          audio_url: 'https://cdn.example.com/a.mp3',
+          title: 'Summer Sea',
+          lyric: '[Verse] barefoot on the waves',
+        },
+        { id: 's2', status: 'done', audio_url: 'https://cdn.example.com/b.mp3' },
+        { id: 's3', status: 'done', title: 'no audio yet' },
+      ],
+    })
+
+    expect(snapshot.status).toBe('succeeded')
+    expect(snapshot.songs).toEqual([
+      {
+        audioUrl: 'https://cdn.example.com/a.mp3',
+        title: 'Summer Sea',
+        lyrics: '[Verse] barefoot on the waves',
+      },
+      {
+        audioUrl: 'https://cdn.example.com/b.mp3',
+        title: undefined,
+        lyrics: undefined,
+      },
+    ])
+  })
+
+  it.each([
+    ['pending', 'pending'],
+    ['running', 'running'],
+    ['stream', 'running'],
+  ])('keeps polling while a song is %s', (raw, expected) => {
+    const snapshot = parseYinchaoMusicTask({
+      choices: [{ id: 's1', status: raw }],
+    })
+
+    expect(snapshot.status).toBe(expected)
+    expect(snapshot.songs).toEqual([])
+  })
+
+  it('reports a failed task with the song error', () => {
+    const snapshot = parseYinchaoMusicTask({
+      choices: [
+        { id: 's1', status: 'fail', error: 'lyric too long', error_code: 400 },
+      ],
+    })
+
+    expect(snapshot.status).toBe('failed')
+    expect(snapshot.error).toBe('lyric too long')
+  })
+
+  it('stays successful when one of two songs failed', () => {
+    const snapshot = parseYinchaoMusicTask({
+      choices: [
+        { id: 's1', status: 'done', audio_url: 'https://cdn.example.com/a.mp3' },
+        { id: 's2', status: 'fail', error: 'content rejected' },
+      ],
+    })
+
+    expect(snapshot.status).toBe('succeeded')
+    expect(snapshot.songs).toHaveLength(1)
+  })
+
+  it('waits when the task has not reported any song yet', () => {
+    expect(parseYinchaoMusicTask({ id: 'task_y1', choices: [] }).status).toBe(
+      'pending'
+    )
   })
 })

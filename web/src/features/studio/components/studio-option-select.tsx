@@ -36,6 +36,10 @@ type StudioOptionSelectProps = {
   value: string
   onChange: (value: string) => void
   disabled?: boolean
+  /** Classes for the trigger, e.g. `w-full` inside a form grid. */
+  className?: string
+  /** Shown when nothing is selected, e.g. an empty model list. */
+  placeholder?: string
 }
 
 /** Compact select used for size, count and duration in the composer footer. */
@@ -51,8 +55,16 @@ export function StudioOptionSelect(props: StudioOptionSelectProps) {
       }}
       disabled={props.disabled}
     >
-      <SelectTrigger aria-label={props.label} size='sm'>
-        <SelectValue>{selected?.label ?? props.value}</SelectValue>
+      <SelectTrigger
+        aria-label={props.label}
+        size='sm'
+        className={props.className}
+      >
+        <SelectValue>
+          <span className={selected || props.value ? 'truncate' : 'text-muted-foreground truncate'}>
+            {selected?.label || props.value || props.placeholder}
+          </span>
+        </SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         <SelectGroup>

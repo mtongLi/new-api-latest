@@ -93,6 +93,22 @@ describe('StudioMusicComposer', () => {
     )
   })
 
+  it('submits the selected music model instead of the Suno default', async () => {
+    const user = userEvent.setup()
+    const props = renderComposer({ model: 'incho_music' })
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'Describe the song you want' }),
+      'a summer song'
+    )
+    await user.click(screen.getByRole('button', { name: /Generate/ }))
+
+    expect(props.onCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ model: 'incho_music' }),
+      'Music'
+    )
+  })
+
   it('asks a visitor to sign in instead of generating', async () => {
     const user = userEvent.setup()
     const onGuestSubmit = vi.fn()

@@ -138,6 +138,7 @@ export function StudioMusicPanel() {
     id: number
     value: MusicComposerDraft
   } | null>(null)
+  const [selectedModel, setSelectedModel] = useState<string>()
 
   const token = useStudioToken()
   const models = useStudioModels({
@@ -151,6 +152,12 @@ export function StudioMusicPanel() {
   )
 
   const musicModels = models.groups.music
+  // The list can shrink when the token changes, so fall back to the first
+  // available model instead of keeping a stale selection.
+  const activeModel =
+    selectedModel && musicModels.includes(selectedModel)
+      ? selectedModel
+      : (musicModels[0] ?? '')
   const noTokens = isAuthed && !token.isLoading && token.tokens.length === 0
   const noModels =
     isAuthed &&
@@ -196,6 +203,7 @@ export function StudioMusicPanel() {
         <StudioMusicComposer
           key={draft?.id ?? 0}
           draft={draft?.value}
+          model={activeModel || undefined}
           guest={!isAuthed}
           onGuestSubmit={() => setSignInOpen(true)}
           disabled={isAuthed && (!token.apiKey || noModels)}
@@ -217,8 +225,8 @@ export function StudioMusicPanel() {
       <StudioModelList
         view='music'
         models={musicModels}
-        value={musicModels[0] ?? ''}
-        onChange={() => undefined}
+        value={activeModel}
+        onChange={setSelectedModel}
         isLoading={token.isLoading || models.isLoading}
         emptyText={t('No music generation models available.')}
       />

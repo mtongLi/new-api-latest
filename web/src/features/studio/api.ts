@@ -23,9 +23,18 @@ import {
   extractImageAssets,
   extractMusicTaskId,
   extractVideoTaskId,
+  extractYinchaoMusicTaskId,
   parseMusicTask,
   parseVideoTask,
+  parseYinchaoMusicTask,
 } from './lib/responses'
+import {
+  YINCHAO_INSTRUMENTAL_PATH,
+  YINCHAO_MODEL_VERSION,
+  YINCHAO_MUSIC_MODEL,
+  YINCHAO_SONG_PATH,
+  YINCHAO_TASK_QUERY_PATH,
+} from './constants'
 import type {
   ImageGenerationParams,
   MusicGenerationParams,
@@ -229,16 +238,69 @@ export async function fetchVideoContentUrl(
   return URL.createObjectURL(await response.blob())
 }
 
+/** Whether a model is served by the 音潮 (YinChao) task plugin. */
+export function isYinchaoMusicModel(model: string): boolean {
+  return model === YINCHAO_MUSIC_MODEL
+}
+
 /**
- * Submit a song task to the Suno plugin and return its task id.
+ * 音潮 takes a style description in `prompt` and the lyrics in `lyric`. Our
+ * composer folds both into one text box plus tags, so custom mode sends the
+ * tags (or title) as the description and the typed text as the lyrics.
+ */
+function yinchaoMusicPayload(
+  params: MusicGenerationParams,
+  instrumental: boolean
+): Record<string, unknown> {
+  const style = params.tags?.trim() || params.title?.trim()
+  const description = params.mode === 'custom' ? (style ?? params.prompt) : params.prompt
+  if (instrumental) {
+    return {
+      model: YINCHAO_MODEL_VERSION,
+      prompt: description,
+      n: 2,
+    }
+  }
+  const payload: Record<string, unknown> = {
+    model: YINCHAO_MODEL_VERSION,
+    task_type: 'normal',
+    prompt: description,
+    n: 2,
+  }
+  if (params.mode === 'custom') payload.lyric = params.prompt
+  return payload
+}
+
+/**
+ * Submit a song task and return its task id.
  *
- * Suno's own request shape: `gpt_description_prompt` drives inspiration mode,
- * `prompt` carries custom lyrics, `tags` the style list.
+ * `incho_music` goes to the 音潮 task plugin with the vendor's own request
+ * shape; every other model goes to the Suno plugin, whose `gpt_description_prompt`
+ * drives inspiration mode, `prompt` carries custom lyrics and `tags` the styles.
  */
 export async function submitMusic(
   apiKey: string,
   params: MusicGenerationParams
 ): Promise<string> {
+  if (isYinchaoMusicModel(params.model)) {
+    const path = params.instrumental
+      ? YINCHAO_INSTRUMENTAL_PATH
+      : YINCHAO_SONG_PATH
+    const body = await relayRequest(apiKey, path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(yinchaoMusicPayload(params, params.instrumental)),
+    })
+    const taskId = extractYinchaoMusicTaskId(body)
+    if (!taskId) {
+      throw new StudioRequestError(
+        extractErrorMessage(body) ?? t('The response contained no task id'),
+        200
+      )
+    }
+    return taskId
+  }
+
   const payload: Record<string, unknown> = {
     mv: 'chirp-v3-0',
     make_instrumental: params.instrumental,
@@ -266,15 +328,56 @@ export async function submitMusic(
   return taskId
 }
 
+/** Read a music task; the model decides which plugin answers. */
 export async function fetchMusicTask(
   apiKey: string,
+  model: string,
   taskId: string,
   signal?: AbortSignal
 ): Promise<MusicTaskSnapshot> {
+  if (isYinchaoMusicModel(model)) {
+    const query = new URLSearchParams({ task_id: taskId })
+    const body = await relayRequest(
+      apiKey,
+      `${YINCHAO_TASK_QUERY_PATH}?${query.toString()}`,
+      { signal }
+    )
+    return parseYinchaoMusicTask(body)
+  }
   const body = await relayRequest(
     apiKey,
     `/suno/fetch/${encodeURIComponent(taskId)}`,
     { signal }
   )
   return parseMusicTask(body)
+}
+
+export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
+
+/** Non-streaming chat completion; returns the assistant's text. */
+export async function createChatCompletion(
+  apiKey: string,
+  params: { model: string; messages: ChatMessage[]; temperature?: number },
+  signal?: AbortSignal
+): Promise<string> {
+  const body = await relayRequest(apiKey, '/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: params.model,
+      messages: params.messages,
+      temperature: params.temperature,
+      stream: false,
+    }),
+    signal,
+  })
+  const choices = (body as { choices?: unknown })?.choices
+  const first = Array.isArray(choices) ? choices[0] : undefined
+  const content = (first as { message?: { content?: unknown } } | undefined)
+    ?.message?.content
+  if (typeof content === 'string' && content.trim() !== '') return content
+  throw new StudioRequestError(
+    extractErrorMessage(body) ?? t('The model returned an empty answer'),
+    200
+  )
 }

@@ -46,6 +46,8 @@ type StudioMusicComposerProps = {
   onGuestSubmit?: () => void
   onCreate: (params: MusicGenerationParams, summary: string) => void
   draft?: MusicComposerDraft
+  /** Music model the request is submitted with; defaults to Suno. */
+  model?: string
 }
 
 export function StudioMusicComposer(props: StudioMusicComposerProps) {
@@ -75,7 +77,7 @@ export function StudioMusicComposer(props: StudioMusicComposerProps) {
     }
     props.onCreate(
       {
-        model: 'suno_music',
+        model: props.model ?? 'suno_music',
         prompt: text,
         mode,
         title: title.trim() || undefined,

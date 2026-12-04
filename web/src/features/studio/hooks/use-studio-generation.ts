@@ -174,6 +174,7 @@ export function useStudioGeneration(
       if (job.mode === 'music') {
         const snapshot = await fetchMusicTask(
           key,
+          job.model,
           job.taskId as string,
           controller.signal
         )

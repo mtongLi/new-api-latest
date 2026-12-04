@@ -88,9 +88,15 @@ export function extractVideoTaskId(body: unknown): string | undefined {
   )
 }
 
-const SUCCEEDED = new Set(['success', 'succeeded', 'completed', 'complete'])
-const FAILED = new Set(['failure', 'failed', 'error', 'cancelled', 'canceled'])
-const RUNNING = new Set(['in_progress', 'processing', 'running', 'generating'])
+const SUCCEEDED = new Set(['success', 'succeeded', 'completed', 'complete', 'done'])
+const FAILED = new Set(['failure', 'failed', 'error', 'cancelled', 'canceled', 'fail'])
+const RUNNING = new Set([
+  'in_progress',
+  'processing',
+  'running',
+  'generating',
+  'stream',
+])
 
 export function normalizeTaskStatus(raw: unknown): StudioJobStatus {
   const status = typeof raw === 'string' ? raw.trim().toLowerCase() : ''
@@ -190,4 +196,62 @@ export function extractMusicTaskId(body: unknown): string | undefined {
   if (!record) return undefined
   if (record.code !== undefined && record.code !== 'success') return undefined
   return asNonEmptyString(record.data)
+}
+
+/** Read the task id from a 音潮 submission (`{ id, task_type, choices }`). */
+export function extractYinchaoMusicTaskId(body: unknown): string | undefined {
+  const record = asRecord(body)
+  if (!record) return undefined
+  const data = asRecord(record.data)
+  return (
+    asNonEmptyString(record.id) ??
+    asNonEmptyString(record.task_id) ??
+    asNonEmptyString(data?.id) ??
+    asNonEmptyString(data?.task_id)
+  )
+}
+
+/**
+ * One task reports a status per song, so the task status is the most advanced
+ * one still pending: any running song keeps polling, and a task whose songs
+ * all failed is a failure.
+ */
+function aggregateSongStatus(statuses: StudioJobStatus[]): StudioJobStatus {
+  if (statuses.length === 0) return 'pending'
+  if (statuses.includes('running')) return 'running'
+  if (statuses.includes('pending')) return 'pending'
+  if (statuses.includes('succeeded')) return 'succeeded'
+  return 'failed'
+}
+
+/**
+ * Normalize a 音潮 task query response. `choices[]` holds one entry per song;
+ * `audio_url` is filled once that song's status reaches `done`.
+ */
+export function parseYinchaoMusicTask(body: unknown): MusicTaskSnapshot {
+  const record = asRecord(body)
+  const task = asRecord(record?.data) ?? record ?? {}
+  const choices = Array.isArray(task.choices) ? task.choices : []
+
+  const songs: MusicSong[] = []
+  const statuses: StudioJobStatus[] = []
+  let error: string | undefined
+  for (const choice of choices) {
+    const song = asRecord(choice)
+    if (!song) continue
+    const status = normalizeTaskStatus(song.status)
+    statuses.push(status)
+    if (status === 'failed') {
+      error = error ?? asNonEmptyString(song.error)
+    }
+    const audioUrl = asNonEmptyString(song.audio_url)
+    if (!audioUrl) continue
+    songs.push({
+      audioUrl,
+      title: asNonEmptyString(song.title),
+      lyrics: asNonEmptyString(song.lyric),
+    })
+  }
+
+  return { status: aggregateSongStatus(statuses), songs, error }
 }

@@ -24,10 +24,11 @@ import { PublicLayout } from '@/components/layout'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { MOTION_VARIANTS, MOTION_TRANSITION } from '@/lib/motion'
 import { useAuthStore } from '@/stores/auth-store'
+import { useDramaStore } from '@/stores/studio-drama-store'
 import { useStudioHistoryStore } from '@/stores/studio-history-store'
 
 import { StudioBackdrop } from './components/studio-backdrop'
-import { StudioDramaPanel } from './components/studio-drama-panel'
+import { StudioDramaPanel } from './drama/components/drama-panel'
 import { StudioMediaPanel } from './components/studio-media-panel'
 import { StudioMusicPanel } from './components/studio-music-panel'
 import { StudioModeRail } from './components/studio-mode-rail'
@@ -58,9 +59,12 @@ export function Studio() {
 
   const userId = useAuthStore((s) => s.auth.user?.id)
   const ensureOwner = useStudioHistoryStore((s) => s.ensureOwner)
+  const ensureDramaOwner = useDramaStore((s) => s.ensureOwner)
   useEffect(() => {
-    if (userId != null) ensureOwner(userId)
-  }, [ensureOwner, userId])
+    if (userId == null) return
+    ensureOwner(userId)
+    ensureDramaOwner(userId)
+  }, [ensureDramaOwner, ensureOwner, userId])
 
   const handleViewChange = (value: unknown) => {
     if (!isStudioView(value)) return

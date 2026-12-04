@@ -89,8 +89,19 @@ export const MUSIC_STYLE_SUGGESTIONS = [
   'Rock', 'Folk', 'Cinematic', 'Ambient', 'Country', 'Punk', 'Latin',
 ]
 
-/** Interval between Suno task status checks. */
+/** Interval between music task status checks. */
 export const MUSIC_POLL_INTERVAL_MS = 6000
+
+/**
+ * 音潮 (YinChao) music model, served by its own task plugin. The plugin
+ * declares the vendor's documented routes, which the gateway serves at their
+ * top level.
+ */
+export const YINCHAO_MUSIC_MODEL = 'incho_music'
+export const YINCHAO_MODEL_VERSION = 'v4.5'
+export const YINCHAO_SONG_PATH = '/api/v1/song/generate'
+export const YINCHAO_INSTRUMENTAL_PATH = '/api/v1/song/instrumental'
+export const YINCHAO_TASK_QUERY_PATH = '/api/v1/task/query'
 
 export const MUSIC_ENDPOINT_TYPE = 'music'
 export const DRAMA_ENDPOINT_TYPE = 'drama'
