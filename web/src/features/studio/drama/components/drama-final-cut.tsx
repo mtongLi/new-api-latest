@@ -25,6 +25,7 @@ import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+import { StudioFullscreenButton } from '../../components/studio-fullscreen-button'
 import { formatScreenplay } from '../prompts'
 import type { DramaProject, DramaShot } from '../types'
 import { useShotVideoSource } from '../use-shot-video-source'
@@ -46,11 +47,17 @@ function ShotThumb(props: {
       className={cn(
         'relative h-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all',
         props.project.aspect === '9:16' ? 'w-10' : 'w-28',
-        props.active ? 'border-foreground scale-105' : 'border-transparent opacity-70 hover:opacity-100'
+        props.active
+          ? 'border-foreground scale-105'
+          : 'border-transparent opacity-70 hover:opacity-100'
       )}
     >
       {props.shot.image.url && (
-        <img src={props.shot.image.url} alt='' className='size-full object-cover' />
+        <img
+          src={props.shot.image.url}
+          alt=''
+          className='size-full object-cover'
+        />
       )}
       <span className='absolute right-0.5 bottom-0.5 rounded bg-black/60 px-1 font-mono text-[9px] text-white'>
         {props.index + 1}
@@ -140,6 +147,7 @@ export function DramaFinalCut(props: { project: DramaProject }) {
   const project = props.project
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const playerRef = useRef<HTMLDivElement>(null)
   const shot = project.shots[index]
   const isLast = index >= project.shots.length - 1
 
@@ -157,9 +165,12 @@ export function DramaFinalCut(props: { project: DramaProject }) {
     <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]'>
       <div className='space-y-3'>
         <div
+          ref={playerRef}
           className={cn(
             'relative mx-auto overflow-hidden rounded-2xl bg-black shadow-2xl',
-            project.aspect === '9:16' ? 'aspect-[9/16] max-h-[70svh]' : 'aspect-video w-full'
+            project.aspect === '9:16'
+              ? 'aspect-[9/16] max-h-[70svh]'
+              : 'aspect-video w-full'
           )}
         >
           <AnimatePresence mode='wait'>
@@ -171,7 +182,12 @@ export function DramaFinalCut(props: { project: DramaProject }) {
               transition={{ duration: 0.25 }}
               className='absolute inset-0'
             >
-              <CutClip project={project} shot={shot} playing={playing} onEnded={handleEnded} />
+              <CutClip
+                project={project}
+                shot={shot}
+                playing={playing}
+                onEnded={handleEnded}
+              />
             </motion.div>
           </AnimatePresence>
           {shot.dialogue && (
@@ -180,6 +196,10 @@ export function DramaFinalCut(props: { project: DramaProject }) {
               {shot.dialogue}
             </p>
           )}
+          <StudioFullscreenButton
+            target={playerRef}
+            className='top-3 right-3'
+          />
         </div>
         <div className='flex items-center justify-center gap-2'>
           <Button
@@ -209,7 +229,10 @@ export function DramaFinalCut(props: { project: DramaProject }) {
             {playing ? t('Pause') : t('Play the drama')}
           </Button>
         </div>
-        <div className='flex gap-2 overflow-x-auto pb-1' aria-label={t('Shots')}>
+        <div
+          className='flex gap-2 overflow-x-auto pb-1'
+          aria-label={t('Shots')}
+        >
           {project.shots.map((item, itemIndex) => (
             <ShotThumb
               key={item.id}
@@ -226,13 +249,21 @@ export function DramaFinalCut(props: { project: DramaProject }) {
       <aside className='bg-card/70 space-y-3 rounded-2xl border p-4 backdrop-blur'>
         <div className='flex items-center justify-between'>
           <h3 className='text-sm font-semibold'>{t('Screenplay')}</h3>
-          <CopyButton value={formatScreenplay(project)} tooltip={t('Copy screenplay')} />
+          <CopyButton
+            value={formatScreenplay(project)}
+            tooltip={t('Copy screenplay')}
+          />
         </div>
-        <p className='text-muted-foreground text-xs leading-5'>{project.synopsis}</p>
+        <p className='text-muted-foreground text-xs leading-5'>
+          {project.synopsis}
+        </p>
         <h3 className='pt-2 text-sm font-semibold'>{t('Download clips')}</h3>
         <ul className='space-y-1'>
           {project.shots.map((item, itemIndex) => (
-            <li key={item.id} className='flex items-center justify-between text-xs'>
+            <li
+              key={item.id}
+              className='flex items-center justify-between text-xs'
+            >
               <span className='text-muted-foreground'>
                 {t('Shot {{number}}', { number: itemIndex + 1 })}
               </span>

@@ -7684,6 +7684,14 @@
     "Idea → script → characters → storyboard → shots → final cut": "アイデア → 脚本 → キャラクター → 絵コンテ → ショット → 完成版",
     "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "ひとつのアイデアを複数ショットの短編に：脚本、キャラクターデザイン、絵コンテ、ショット動画、完成版まで、普段使っているモデルで作成します。",
     "Medium shot, static": "ミディアムショット、固定",
-    "Model Factory": "モデルファクトリー"
+    "Model Factory": "モデルファクトリー",
+    "Image preview": "画像プレビュー",
+    "Previous image": "前の画像",
+    "Next image": "次の画像",
+    "Open original": "元の画像を開く",
+    "Full screen": "全画面表示",
+    "View image {{number}} full size": "{{number}} 枚目を拡大表示",
+    "View frame full size": "フレームを拡大表示",
+    "View the portrait of {{name}} full size": "{{name}} のキャラクターデザインを拡大表示"
   }
 }

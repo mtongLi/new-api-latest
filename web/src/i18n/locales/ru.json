@@ -7684,6 +7684,14 @@
     "Idea → script → characters → storyboard → shots → final cut": "Идея → сценарий → персонажи → раскадровка → кадры → финальный монтаж",
     "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Превратите одну идею в многокадровый короткий фильм: сценарий, портреты персонажей, раскадровка, видео кадров и финальный монтаж — на моделях, которыми вы уже пользуетесь.",
     "Medium shot, static": "Средний план, статичная камера",
-    "Model Factory": "Фабрика моделей"
+    "Model Factory": "Фабрика моделей",
+    "Image preview": "Просмотр изображения",
+    "Previous image": "Предыдущее изображение",
+    "Next image": "Следующее изображение",
+    "Open original": "Открыть оригинал",
+    "Full screen": "Во весь экран",
+    "View image {{number}} full size": "Открыть изображение {{number}} в полном размере",
+    "View frame full size": "Открыть кадр в полном размере",
+    "View the portrait of {{name}} full size": "Открыть портрет: {{name}} в полном размере"
   }
 }

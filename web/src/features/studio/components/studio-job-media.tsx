@@ -17,12 +17,15 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { AlertCircle, ImageOff, Loader2 } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useVideoSource } from '../hooks/use-video-source'
 import { STUDIO_ACCENTS } from '../showcase'
 import type { StudioAsset, StudioJob } from '../types'
 import { StudioArt } from './studio-art'
+import { StudioFullscreenButton } from './studio-fullscreen-button'
+import { StudioImageLightbox } from './studio-image-lightbox'
 
 /** Flowing accent-colored art shown while a creation is in progress. */
 function DreamingPlaceholder(props: { job: StudioJob; text: string }) {
@@ -34,7 +37,10 @@ function DreamingPlaceholder(props: { job: StudioJob; text: string }) {
         className='absolute inset-0 opacity-80 blur-sm'
       />
       <div className='absolute inset-0 flex flex-col items-center justify-center gap-2 text-white'>
-        <Loader2 className='size-6 animate-spin drop-shadow' aria-hidden='true' />
+        <Loader2
+          className='size-6 animate-spin drop-shadow'
+          aria-hidden='true'
+        />
         <span className='text-sm font-medium drop-shadow'>{props.text}</span>
         {props.job.progress && (
           <span className='rounded-full bg-black/30 px-2 py-0.5 font-mono text-xs backdrop-blur'>
@@ -55,7 +61,9 @@ function MediaPlaceholder(props: {
   if (props.icon === 'loading') {
     icon = <Loader2 className='size-6 animate-spin' aria-hidden='true' />
   } else if (props.icon === 'error') {
-    icon = <AlertCircle className='text-destructive size-6' aria-hidden='true' />
+    icon = (
+      <AlertCircle className='text-destructive size-6' aria-hidden='true' />
+    )
   }
 
   return (
@@ -72,42 +80,54 @@ function MediaPlaceholder(props: {
   )
 }
 
+/** Generated images; clicking one opens the full-screen viewer. */
 function ImageAssets(props: { assets: StudioAsset[]; prompt: string }) {
-  if (props.assets.length === 1) {
-    return (
-      <img
-        src={props.assets[0].url}
-        alt={props.prompt}
-        loading='lazy'
-        className='size-full object-contain'
-      />
-    )
-  }
+  const { t } = useTranslation()
+  const [viewing, setViewing] = useState<number | null>(null)
+  const single = props.assets.length === 1
+
   return (
-    <div className='grid size-full grid-cols-2 gap-0.5'>
-      {props.assets.map((asset) => (
-        <a
-          key={asset.url}
-          href={asset.url}
-          target='_blank'
-          rel='noreferrer'
-          className='bg-background block overflow-hidden'
-        >
-          <img
-            src={asset.url}
-            alt={props.prompt}
-            loading='lazy'
-            className='size-full object-cover'
-          />
-        </a>
-      ))}
-    </div>
+    <>
+      <div
+        className={single ? 'size-full' : 'grid size-full grid-cols-2 gap-0.5'}
+      >
+        {props.assets.map((asset, index) => (
+          <button
+            key={asset.url}
+            type='button'
+            aria-label={t('View image {{number}} full size', {
+              number: index + 1,
+            })}
+            onClick={() => setViewing(index)}
+            className='bg-background block size-full cursor-zoom-in overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset'
+          >
+            <img
+              src={asset.url}
+              alt={props.prompt}
+              loading='lazy'
+              className={
+                single ? 'size-full object-contain' : 'size-full object-cover'
+              }
+            />
+          </button>
+        ))}
+      </div>
+      <StudioImageLightbox
+        images={props.assets.map((asset) => ({
+          url: asset.url,
+          alt: props.prompt,
+        }))}
+        index={viewing}
+        onIndexChange={setViewing}
+      />
+    </>
   )
 }
 
 function VideoAsset(props: { job: StudioJob }) {
   const { t } = useTranslation()
   const source = useVideoSource(props.job)
+  const videoRef = useRef<HTMLVideoElement>(null)
   if (source.isLoading) {
     return <MediaPlaceholder icon='loading' text={t('Loading video...')} />
   }
@@ -115,13 +135,17 @@ function VideoAsset(props: { job: StudioJob }) {
     return <MediaPlaceholder icon='missing' text={t('Video unavailable')} />
   }
   return (
-    <video
-      src={source.src}
-      controls
-      playsInline
-      preload='metadata'
-      className='size-full bg-black object-contain'
-    />
+    <>
+      <video
+        ref={videoRef}
+        src={source.src}
+        controls
+        playsInline
+        preload='metadata'
+        className='size-full bg-black object-contain'
+      />
+      <StudioFullscreenButton target={videoRef} />
+    </>
   )
 }
 
@@ -140,8 +164,7 @@ export function StudioJobMedia(props: { job: StudioJob }) {
     )
   }
   if (job.status !== 'succeeded') {
-    const text =
-      job.status === 'pending' ? t('Queued...') : t('Generating...')
+    const text = job.status === 'pending' ? t('Queued...') : t('Generating...')
     return <DreamingPlaceholder job={job} text={text} />
   }
   if (job.mode === 'video') return <VideoAsset job={job} />

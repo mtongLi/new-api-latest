@@ -7684,6 +7684,14 @@
     "Idea → script → characters → storyboard → shots → final cut": "Ý tưởng → kịch bản → nhân vật → phân cảnh → cảnh quay → bản dựng cuối",
     "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Biến một ý tưởng thành phim ngắn nhiều cảnh quay: kịch bản, chân dung nhân vật, phân cảnh, video từng cảnh và bản dựng cuối, tất cả chạy trên các mô hình bạn đang dùng.",
     "Medium shot, static": "Cảnh trung, máy quay cố định",
-    "Model Factory": "Xưởng mô hình"
+    "Model Factory": "Xưởng mô hình",
+    "Image preview": "Xem trước hình ảnh",
+    "Previous image": "Ảnh trước",
+    "Next image": "Ảnh tiếp theo",
+    "Open original": "Mở ảnh gốc",
+    "Full screen": "Toàn màn hình",
+    "View image {{number}} full size": "Xem ảnh {{number}} ở kích thước đầy đủ",
+    "View frame full size": "Xem khung hình ở kích thước đầy đủ",
+    "View the portrait of {{name}} full size": "Xem chân dung của {{name}} ở kích thước đầy đủ"
   }
 }

@@ -7684,6 +7684,14 @@
     "Idea → script → characters → storyboard → shots → final cut": "Idea → script → characters → storyboard → shots → final cut",
     "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.",
     "Medium shot, static": "Medium shot, static",
-    "Model Factory": "Model Factory"
+    "Model Factory": "Model Factory",
+    "Image preview": "Image preview",
+    "Previous image": "Previous image",
+    "Next image": "Next image",
+    "Open original": "Open original",
+    "Full screen": "Full screen",
+    "View image {{number}} full size": "View image {{number}} full size",
+    "View frame full size": "View frame full size",
+    "View the portrait of {{name}} full size": "View the portrait of {{name}} full size"
   }
 }

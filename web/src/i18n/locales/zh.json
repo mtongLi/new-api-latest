@@ -7684,6 +7684,14 @@
     "Idea → script → characters → storyboard → shots → final cut": "构思 → 剧本 → 角色 → 分镜 → 镜头 → 成片",
     "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "把一句话想法变成多镜头短片：剧本、角色定妆、分镜、镜头视频和成片，全部运行在你已经在用的模型上。",
     "Medium shot, static": "中景，固定机位",
-    "Model Factory": "模型工厂"
+    "Model Factory": "模型工厂",
+    "Image preview": "图片预览",
+    "Previous image": "上一张",
+    "Next image": "下一张",
+    "Open original": "查看原图",
+    "Full screen": "全屏",
+    "View image {{number}} full size": "查看第 {{number}} 张大图",
+    "View frame full size": "查看分镜大图",
+    "View the portrait of {{name}} full size": "查看 {{name}} 的定妆照大图"
   }
 }
