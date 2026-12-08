@@ -19,17 +19,9 @@ For commercial licensing, please contact support@quantumnous.com
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { cn } from '@/lib/utils'
 
-type HeaderProps = React.HTMLAttributes<HTMLElement> & {
-  /** Pages without a sidebar hide its toggle. */
-  showSidebarTrigger?: boolean
-}
+type HeaderProps = React.HTMLAttributes<HTMLElement>
 
-export function Header({
-  className,
-  children,
-  showSidebarTrigger = true,
-  ...props
-}: HeaderProps) {
+export function Header({ className, children, ...props }: HeaderProps) {
   return (
     <header
       className={cn(
@@ -39,9 +31,7 @@ export function Header({
       {...props}
     >
       <div className='flex h-full items-center gap-1.5 px-2 sm:gap-2 sm:px-3'>
-        {showSidebarTrigger && (
-          <SidebarTrigger variant='ghost' className='size-8' />
-        )}
+        <SidebarTrigger variant='ghost' className='size-8' />
         {children}
       </div>
     </header>

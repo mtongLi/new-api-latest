@@ -59,6 +59,7 @@ type AuthPromptTarget = {
 }
 
 export interface PublicHeaderProps {
+  /** Menu shown as given; without it the backend header modules decide. */
   navLinks?: TopNavLink[]
   mobileLinks?: TopNavLink[]
   navContent?: React.ReactNode
@@ -81,7 +82,7 @@ export interface PublicHeaderProps {
 
 export function PublicHeader(props: PublicHeaderProps) {
   const {
-    navLinks = defaultTopNavLinks,
+    navLinks,
     showThemeSwitch = true,
     showLanguageSwitcher = true,
     logo: customLogo,
@@ -116,7 +117,8 @@ export function PublicHeader(props: PublicHeaderProps) {
   const user = auth.user
   const isAuthenticated = !!user
   const displaySiteName = customSiteName || systemName
-  const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
+  const links =
+    navLinks ?? (dynamicLinks.length > 0 ? dynamicLinks : defaultTopNavLinks)
 
   // Links that share a `group` collapse into a single dropdown entry, placed
   // where the first link of that group appears.

@@ -19,7 +19,6 @@ func SetApiRouter(router *gin.Engine) {
 	// 用户头像静态文件
 	router.Static("/avatars", "./data/avatars")
 
-
 	apiRouter := router.Group("/api")
 	apiRouter.Use(middleware.RouteTag("api"))
 	apiRouter.Use(gzip.Gzip(gzip.DefaultCompression))
@@ -164,9 +163,6 @@ func SetApiRouter(router *gin.Engine) {
 				adminRoute.GET("/upstream/balance", controller.GetUpstreamBalance)
 				adminRoute.POST("/quota/adjust", controller.AdjustUserQuota)
 				adminRoute.GET("/usage/detail", controller.GetUsageDetail)
-				adminRoute.GET("/platform/overview", controller.GetPlatformOverview)
-				adminRoute.GET("/platform/settings", controller.GetPlatformSettings)
-				adminRoute.PUT("/platform/settings", controller.UpdatePlatformSettings)
 				adminRoute.GET("/topup", controller.GetAllTopUps)
 				adminRoute.POST("/topup/complete", controller.AdminCompleteTopUp)
 				adminRoute.GET("/search", controller.SearchUsers)

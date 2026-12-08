@@ -29,9 +29,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 
+import type { TopNavLink } from '../../types'
 import { PublicHeader } from '../public-header'
 
-async function renderHeader(compact?: boolean) {
+async function renderHeader(compact?: boolean, navLinks?: TopNavLink[]) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
@@ -43,6 +44,7 @@ async function renderHeader(compact?: boolean) {
     component: () => (
       <PublicHeader
         compact={compact}
+        navLinks={navLinks}
         showNotifications={false}
         showVersion={false}
       />
@@ -79,5 +81,32 @@ describe('PublicHeader compact mode', () => {
 
     expect(shell).toHaveClass('mx-auto', 'max-w-[52rem]')
     expect(shell).not.toHaveClass('max-w-7xl')
+  })
+})
+
+describe('PublicHeader menu', () => {
+  it('shows the given links instead of the backend header modules', async () => {
+    await renderHeader(false, [
+      { title: 'Studio', href: '/studio' },
+      { title: 'Console', href: '/dashboard' },
+    ])
+
+    const desktopNav = screen.getAllByRole('navigation')[0]
+    const titles = [...desktopNav.querySelectorAll('a')]
+      .map((link) => link.textContent)
+      .filter(
+        (text) =>
+          text === 'Studio' ||
+          text === 'Console' ||
+          text === 'About' ||
+          text === 'Model Factory'
+      )
+    expect(titles).toEqual(['Studio', 'Console'])
+  })
+
+  it('falls back to the backend header modules when no links are given', async () => {
+    await renderHeader()
+
+    expect(screen.getAllByText('About').length).toBeGreaterThan(0)
   })
 })

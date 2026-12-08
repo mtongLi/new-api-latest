@@ -24,15 +24,17 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { SidebarProvider } from '@/components/ui/sidebar'
+import { LayoutProvider } from '@/context/layout-provider'
+import { SearchProvider } from '@/context/search-provider'
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
-import { useAuthStore } from '@/stores/auth-store'
 
-import { ConsoleHeaderLayout } from '../console-header-layout'
+import { AppHeader } from '../app-header'
 
-async function renderLayout() {
+async function renderConsoleHeader() {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   })
@@ -40,16 +42,24 @@ async function renderLayout() {
   const root = createRootRoute()
   const page = createRoute({
     getParentRoute: () => root,
-    path: '/pricing',
+    path: '/dashboard',
     component: () => (
-      <ConsoleHeaderLayout>
-        <p>page body</p>
-      </ConsoleHeaderLayout>
+      <LayoutProvider>
+        <SearchProvider>
+          <SidebarProvider>
+            <AppHeader
+              showNotifications={false}
+              showProfileDropdown={false}
+              showConfigDrawer={false}
+            />
+          </SidebarProvider>
+        </SearchProvider>
+      </LayoutProvider>
     ),
   })
   const router = createRouter({
     routeTree: root.addChildren([page]),
-    history: createMemoryHistory({ initialEntries: ['/pricing'] }),
+    history: createMemoryHistory({ initialEntries: ['/dashboard'] }),
   })
   render(
     <QueryClientProvider client={client}>
@@ -57,34 +67,22 @@ async function renderLayout() {
     </QueryClientProvider>
   )
   await router.load()
-  await screen.findByText('page body')
+  return screen.findByRole('navigation')
 }
 
 afterEach(() => {
-  useAuthStore.getState().auth.reset()
   localStorage.clear()
 })
 
-describe('ConsoleHeaderLayout', () => {
-  it('shows the console top bar with its menu links and no sidebar toggle', async () => {
-    await renderLayout()
+describe('AppHeader menu', () => {
+  it('names the pricing link Model Square inside the console', async () => {
+    const nav = await renderConsoleHeader()
 
-    expect(screen.getByRole('link', { name: 'Model Factory' })).toHaveAttribute(
-      'href',
-      '/pricing'
-    )
     expect(
-      screen.queryByRole('button', { name: /toggle sidebar/i })
+      within(nav).getByRole('link', { name: 'Model Square' })
+    ).toHaveAttribute('href', '/pricing')
+    expect(
+      within(nav).queryByRole('link', { name: 'Model Factory' })
     ).not.toBeInTheDocument()
-    expect(screen.getByRole('main')).toHaveTextContent('page body')
-  })
-
-  it('offers visitors a sign-in link instead of the profile menu', async () => {
-    await renderLayout()
-
-    expect(screen.getByText('Sign in').closest('a')).toHaveAttribute(
-      'href',
-      '/sign-in'
-    )
   })
 })
