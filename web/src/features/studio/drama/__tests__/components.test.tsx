@@ -20,8 +20,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
+import { DramaCastBoard } from '../components/drama-cast-board'
 import { DramaSetupForm } from '../components/drama-setup-form'
 import { DramaStepper } from '../components/drama-stepper'
+import type { DramaProject } from '../types'
 
 const MODELS = { text: ['gpt-4o'], image: ['gpt-image-1'], video: ['sora-2'] }
 
@@ -87,16 +89,83 @@ describe('DramaSetupForm', () => {
   })
 })
 
+function castProject(characters: DramaProject['characters']): DramaProject {
+  return {
+    id: 'p',
+    title: '',
+    logline: '',
+    genre: '',
+    style: 'cinematic',
+    aspect: '9:16',
+    shotCount: 1,
+    synopsis: '',
+    characters,
+    shots: [],
+    stage: 'cast',
+    models: { text: 't', image: 'i', video: 'v' },
+    createdAt: 0,
+    updatedAt: 0,
+  }
+}
+
+describe('DramaCastBoard', () => {
+  it('shows a finished portrait and offers to redraw it', async () => {
+    const user = userEvent.setup()
+    const onDrawPortrait = vi.fn()
+    render(
+      <DramaCastBoard
+        project={castProject([
+          {
+            id: 'lin',
+            name: 'Lin',
+            appearance: 'red coat',
+            portrait: { status: 'succeeded', url: 'https://cdn/lin.png' },
+          },
+        ])}
+        onDrawPortrait={onDrawPortrait}
+      />
+    )
+
+    expect(screen.getByRole('img', { name: 'Portrait of Lin' })).toHaveAttribute(
+      'src',
+      'https://cdn/lin.png'
+    )
+    await user.click(screen.getByRole('button', { name: 'Redraw' }))
+    expect(onDrawPortrait).toHaveBeenCalledWith('lin')
+  })
+
+  it('disables drawing while the portrait is being generated', () => {
+    render(
+      <DramaCastBoard
+        project={castProject([
+          { id: 'lin', name: 'Lin', appearance: '', portrait: { status: 'running' } },
+        ])}
+        onDrawPortrait={vi.fn()}
+      />
+    )
+
+    expect(screen.getByRole('button', { name: 'Draw' })).toBeDisabled()
+  })
+
+  it('explains that the step can be skipped when the script has no characters', () => {
+    render(<DramaCastBoard project={castProject([])} onDrawPortrait={vi.fn()} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByText(/no named characters/)).toBeInTheDocument()
+  })
+})
+
 describe('DramaStepper', () => {
   it('locks steps the project has not reached and marks the current one', () => {
     render(<DramaStepper current='script' reached='storyboard' onSelect={vi.fn()} />)
 
     const steps = screen.getAllByRole('button')
-    expect(steps).toHaveLength(5)
+    expect(steps).toHaveLength(6)
     expect(steps[1]).toHaveAttribute('aria-current', 'step')
     expect(steps[2]).toBeEnabled()
-    expect(steps[3]).toBeDisabled()
+    expect(steps[3]).toBeEnabled()
     expect(steps[4]).toBeDisabled()
+    expect(steps[5]).toBeDisabled()
   })
 
   it('reports a reached step when it is clicked', async () => {

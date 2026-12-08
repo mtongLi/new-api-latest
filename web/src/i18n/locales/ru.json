@@ -3263,7 +3263,6 @@
     "ID": "ID",
     "ID is empty": "ID не указан",
     "ID is empty!": "ID не указан!",
-    "Idea → script → storyboard → shots → final cut": "Идея → сценарий → раскадровка → кадры → монтаж",
     "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.": "Если ошибка вышестоящего уровня содержит любое из этих ключевых слов (без учета регистра), канал будет автоматически отключен.",
     "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.": "При успешной авторизации сгенерированный JSON будет вставлен в поле ключа. Сохраните канал, чтобы применить изменения.",
     "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing": "При подключении к upstream One API или проектам-ретрансляторам New API используйте тип OpenAI, если только вы точно знаете, что делаете",
@@ -6944,7 +6943,6 @@
     "TTL (seconds)": "TTL (секунды)",
     "Tune selection priority, testing, status handling, and request overrides.": "Настройте приоритет выбора, тестирование, обработку статусов и переопределения запросов.",
     "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.": "Превратите промпт или кадр в движение. Выберите модель слева и опишите сцену.",
-    "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.": "Превратите одну идею в короткометражку из нескольких кадров: сценарий, раскадровка, видео кадров и финальный монтаж на уже доступных моделях.",
     "Turnstile is enabled but site key is empty.": "Turnstile включён, но ключ сайта пуст.",
     "Turnstile token is empty": "Токен Turnstile пуст",
     "Turnstile verification failed, please refresh and try again!": "Проверка Turnstile не пройдена, обновите страницу и повторите попытку!",
@@ -7675,6 +7673,17 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Character portraits": "Портреты персонажей",
+    "Portrait of {{name}}": "Портрет: {{name}}",
+    "This script has no named characters. Continue to the storyboard.": "В сценарии нет именованных персонажей. Переходите к раскадровке.",
+    "Edit anything above, then design a look for every character.": "Отредактируйте текст выше, затем создайте облик каждого персонажа.",
+    "Design the characters ({{count}} portraits)": "Создать персонажей (портретов: {{count}})",
+    "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.": "Готово портретов: {{done}} из {{total}}. Они сохраняют облик персонажей во всех кадрах.",
+    "Draw missing portraits": "Нарисовать недостающие портреты",
+    "Idea → script → characters → storyboard → shots → final cut": "Идея → сценарий → персонажи → раскадровка → кадры → финальный монтаж",
+    "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Превратите одну идею в многокадровый короткий фильм: сценарий, портреты персонажей, раскадровка, видео кадров и финальный монтаж — на моделях, которыми вы уже пользуетесь.",
+    "Medium shot, static": "Средний план, статичная камера",
+    "Model Factory": "Фабрика моделей"
   }
 }

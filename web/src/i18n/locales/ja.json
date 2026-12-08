@@ -3263,7 +3263,6 @@
     "ID": "ID",
     "ID is empty": "ID が空です",
     "ID is empty!": "ID が空です！",
-    "Idea → script → storyboard → shots → final cut": "アイデア → 脚本 → 絵コンテ → カット → 完成版",
     "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.": "アップストリームエラーにこれらのキーワードのいずれかが含まれている場合 (大文字と小文字を区別しない)、チャネルは自動的に無効になります。",
     "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.": "認証が成功すると、生成されたJSONがキー欄に挿入されます。保存するにはチャネルを保存してください。",
     "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing": "上流の One API または New API リレープロジェクトに接続する場合、知っている場合を除き OpenAI タイプを使用してください",
@@ -6944,7 +6943,6 @@
     "TTL (seconds)": "TTL（秒）",
     "Tune selection priority, testing, status handling, and request overrides.": "選択優先度、テスト、ステータス処理、リクエスト上書きを調整します。",
     "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.": "プロンプトや静止画を動きのある映像に。左側でモデルを選び、撮りたいショットを描写してください。",
-    "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.": "1つのアイデアをマルチショットの短編に：脚本、絵コンテ、カット動画、完成版まで、いつものモデルで。",
     "Turnstile is enabled but site key is empty.": "Turnstile が有効ですが、サイトキーが空です。",
     "Turnstile token is empty": "Turnstile トークンが空です",
     "Turnstile verification failed, please refresh and try again!": "Turnstile の検証に失敗しました。ページを更新して再試行してください！",
@@ -7675,6 +7673,17 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "Character portraits": "キャラクターデザイン",
+    "Portrait of {{name}}": "{{name}} のキャラクターデザイン",
+    "This script has no named characters. Continue to the storyboard.": "この脚本には名前のある登場人物がいません。そのまま絵コンテへ進めます。",
+    "Edit anything above, then design a look for every character.": "上の内容を編集してから、登場人物ごとに見た目をデザインします。",
+    "Design the characters ({{count}} portraits)": "キャラクターをデザイン（{{count}} 枚）",
+    "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.": "{{total}} 枚中 {{done}} 枚のデザインが完成。各フレームで人物の見た目をそろえます。",
+    "Draw missing portraits": "未作成のデザインを描く",
+    "Idea → script → characters → storyboard → shots → final cut": "アイデア → 脚本 → キャラクター → 絵コンテ → ショット → 完成版",
+    "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "ひとつのアイデアを複数ショットの短編に：脚本、キャラクターデザイン、絵コンテ、ショット動画、完成版まで、普段使っているモデルで作成します。",
+    "Medium shot, static": "ミディアムショット、固定",
+    "Model Factory": "モデルファクトリー"
   }
 }

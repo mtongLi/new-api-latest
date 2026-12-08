@@ -22,6 +22,7 @@ import {
   ImageIcon,
   Play,
   ScrollText,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -35,6 +36,7 @@ export const DRAMA_STAGES: {
 }[] = [
   { value: 'idea', labelKey: 'Story idea', icon: BookOpenText },
   { value: 'script', labelKey: 'Script and shots', icon: ScrollText },
+  { value: 'cast', labelKey: 'Character portraits', icon: UsersRound },
   { value: 'storyboard', labelKey: 'Storyboard images', icon: ImageIcon },
   { value: 'shots', labelKey: 'Shot videos', icon: Clapperboard },
   { value: 'final', labelKey: 'Final cut', icon: Play },
@@ -84,6 +86,9 @@ export const DRAMA_STYLES = [
 ] as const
 
 export type DramaStyleValue = (typeof DRAMA_STYLES)[number]['value']
+
+/** Character design sheets are square regardless of the drama aspect. */
+export const DRAMA_PORTRAIT_SIZE = '1024x1024'
 
 /** Output sizes per aspect for the image and video steps. */
 export const DRAMA_SIZES: Record<

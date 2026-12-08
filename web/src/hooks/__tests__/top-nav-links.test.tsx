@@ -41,7 +41,7 @@ afterEach(() => {
 })
 
 describe('useTopNavLinks', () => {
-  it('groups platform links under Models, places Studio top-level before them and adds the products anchor without a Home link (the logo links home) with default modules', () => {
+  it('shows Model Factory as one ungrouped link to the model square and leaves out console, rankings and docs with default modules', () => {
     const links = renderNavLinks({})
 
     expect(
@@ -49,12 +49,29 @@ describe('useTopNavLinks', () => {
     ).toEqual([
       ['Products', '/', 'services', undefined],
       ['Studio', '/studio', undefined, undefined],
-      ['Console', '/dashboard', undefined, 'Models'],
-      ['Model Square', '/pricing', undefined, 'Models'],
-      ['Rankings', '/rankings', undefined, 'Models'],
-      ['Docs', '/docs', undefined, 'Models'],
+      ['Model Factory', '/pricing', undefined, undefined],
       ['About', '/about', undefined, undefined],
     ])
+  })
+
+  it('hides Model Factory when the pricing module is disabled', () => {
+    const links = renderNavLinks({
+      HeaderNavModules: JSON.stringify({ pricing: { enabled: false } }),
+    })
+
+    expect(links.some((link) => link.href === '/pricing')).toBe(false)
+  })
+
+  it('asks visitors to sign in before Model Factory when pricing requires auth', () => {
+    const links = renderNavLinks({
+      HeaderNavModules: JSON.stringify({
+        pricing: { enabled: true, requireAuth: true },
+      }),
+    })
+
+    expect(
+      links.find((link) => link.href === '/pricing')?.requiresAuth
+    ).toBe(true)
   })
 
   it('hides the business anchor when the home module is disabled', () => {

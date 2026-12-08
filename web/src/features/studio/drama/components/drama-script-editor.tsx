@@ -62,7 +62,7 @@ export function DramaScriptEditor(props: { project: DramaProject }) {
     next.splice(afterIndex + 1, 0, {
       id: createDramaId('shot'),
       visual: '',
-      camera: 'Medium shot, static',
+      camera: t('Medium shot, static'),
       dialogue: '',
       speaker: '',
       duration: 5,

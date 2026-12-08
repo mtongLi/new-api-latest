@@ -18,17 +18,34 @@ For commercial licensing, please contact support@quantumnous.com
 */
 
 /** Pipeline stages, in order. */
-export type DramaStage = 'idea' | 'script' | 'storyboard' | 'shots' | 'final'
+export type DramaStage =
+  | 'idea'
+  | 'script'
+  | 'cast'
+  | 'storyboard'
+  | 'shots'
+  | 'final'
 
 export type DramaAspect = '9:16' | '16:9'
 
 export type DramaAssetStatus = 'idle' | 'running' | 'succeeded' | 'failed'
+
+/** A generated still: a character portrait or a shot's first frame. */
+export type DramaImage = {
+  status: DramaAssetStatus
+  url?: string
+  /** Data URLs are not persisted. */
+  ephemeral?: boolean
+  error?: string
+}
 
 export type DramaCharacter = {
   id: string
   name: string
   /** Fixed visual bible reused in every frame prompt for consistency. */
   appearance: string
+  /** Character design sheet, passed as a reference image to every frame. */
+  portrait?: DramaImage
 }
 
 export type DramaShot = {
@@ -44,13 +61,7 @@ export type DramaShot = {
   duration: number
   /** Ids of characters visible in the frame. */
   characterIds: string[]
-  image: {
-    status: DramaAssetStatus
-    url?: string
-    /** Data URLs are not persisted. */
-    ephemeral?: boolean
-    error?: string
-  }
+  image: DramaImage
   video: {
     status: DramaAssetStatus
     taskId?: string

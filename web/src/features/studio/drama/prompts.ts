@@ -42,19 +42,19 @@ Story rules:
 - Keep the cast small (1-4 named characters). Show, don't tell; dialogue is short and punchy (max 20 words per line).
 
 Character rules:
-- For every character write a fixed visual bible in English: age, gender, ethnicity, face, hair, build, and one signature outfit with colors.
+- For every character write a fixed visual bible: age, gender, ethnicity, face, hair, build, and one signature outfit with colors.
 - Never change a character's outfit or look between shots unless the story requires it.
 
 Shot rules:
 - Each shot is ONE camera setup and ONE continuous action that fits in ${DRAMA_SHOT_DURATION_MIN}-${DRAMA_SHOT_DURATION_MAX} seconds.
-- "visual" is an English image prompt: who is in frame, what they do, setting, time of day, lighting, mood. Name characters exactly as in the cast. No camera words here.
-- "camera" is an English shot size plus movement, e.g. "Close-up, slow push in", "Wide shot, static", "Medium shot, handheld follow".
+- "visual" is an image prompt: who is in frame, what they do, setting, time of day, lighting, mood. Name characters exactly as in the cast. No camera words here.
+- "camera" is a shot size plus movement, e.g. "Close-up, slow push in", "Wide shot, static", "Medium shot, handheld follow" (written in the output language).
 - Vary shot sizes (wide, medium, close-up, extreme close-up) and keep spatial continuity between consecutive shots.
-- "dialogue" and "speaker" are in the user's language; leave them empty for silent shots.
+- "dialogue" and "speaker" are empty for silent shots.
 
 Output ONLY a JSON object, no markdown, matching:
 {"title": string, "synopsis": string, "characters": [{"name": string, "appearance": string}], "shots": [{"visual": string, "camera": string, "dialogue": string, "speaker": string, "duration": number, "characters": [string]}]}
-"title" and "synopsis" are in the user's language.`
+Write every string value (title, synopsis, character names, appearance, visual, camera, dialogue, speaker) in the output language the user names; only the JSON keys stay in English. Use the same character name everywhere it appears.`
 
 export type ScriptRequest = {
   logline: string
@@ -81,7 +81,7 @@ export function buildScriptMessages(request: ScriptRequest): ChatMessage[] {
         `Visual style: ${stylePrompt(request.style)}`,
         `Frame: ${orientation}`,
         `Number of shots: exactly ${request.shotCount}`,
-        `Language for title, synopsis and dialogue: ${request.language}`,
+        `Output language: ${request.language}`,
       ].join('\n'),
     },
   ]
@@ -180,18 +180,56 @@ function castLine(project: DramaProject, shot: DramaShot): string {
 }
 
 /**
+ * Character design sheet: one person, full body plus a face close-up on a
+ * plain background, so the image works as a clean identity reference for
+ * every later frame.
+ */
+export function buildCharacterPortraitPrompt(
+  project: DramaProject,
+  character: DramaCharacter
+): string {
+  const parts = [
+    `Character design sheet of ${character.name}.`,
+    character.appearance ? `${character.appearance}.` : '',
+    'One person only: a full-body front view standing in a neutral pose next to a head-and-shoulders close-up of the same face.',
+    'Plain light grey studio background, even soft lighting, the whole outfit clearly visible.',
+    `Style: ${stylePrompt(project.style)}.`,
+    'No text, no labels, no watermark.',
+  ]
+  return parts.filter(Boolean).join(' ')
+}
+
+/** Portrait URLs of the characters visible in a shot, for reference images. */
+export function shotPortraitReferences(
+  project: DramaProject,
+  shot: DramaShot
+): string[] {
+  return project.characters
+    .filter((character) => shot.characterIds.includes(character.id))
+    .map((character) =>
+      character.portrait?.status === 'succeeded' ? character.portrait.url : undefined
+    )
+    .filter((url): url is string => Boolean(url))
+}
+
+/**
  * First-frame prompt: style, shot, action and the fixed look of every visible
- * character, so the same person looks the same across shots.
+ * character, so the same person looks the same across shots. With reference
+ * images attached, the prompt also tells the model what they are.
  */
 export function buildShotImagePrompt(
   project: DramaProject,
-  shot: DramaShot
+  shot: DramaShot,
+  withReferences = false
 ): string {
   const cast = castLine(project, shot)
   const parts = [
     shot.camera ? `${shot.camera}.` : '',
     shot.visual,
     cast ? `Characters: ${cast}.` : '',
+    withReferences
+      ? 'The reference images are character design sheets: keep each character\'s face, hair and outfit identical to them, but compose a new scene and do not copy their background or pose.'
+      : '',
     `Style: ${stylePrompt(project.style)}.`,
     project.aspect === '9:16'
       ? 'Vertical composition, subject centered for a phone screen.'

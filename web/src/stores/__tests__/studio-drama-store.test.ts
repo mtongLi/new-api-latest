@@ -87,6 +87,25 @@ describe('toPersistedProjects', () => {
     expect(persisted.shots[1].video.status).toBe('idle')
     expect(persisted.shots[2].video).toEqual({ status: 'running', taskId: 'task_1' })
   })
+
+  it('drops inline and unfinished character portraits but keeps remote ones', () => {
+    const [persisted] = toPersistedProjects([
+      {
+        ...project([]),
+        characters: [
+          { id: 'a', name: 'A', appearance: '', portrait: { status: 'succeeded', url: 'data:x', ephemeral: true } },
+          { id: 'b', name: 'B', appearance: '', portrait: { status: 'running' } },
+          { id: 'c', name: 'C', appearance: '', portrait: { status: 'succeeded', url: 'https://cdn/c.png' } },
+        ],
+      },
+    ])
+
+    expect(persisted.characters.map((c) => c.portrait)).toEqual([
+      { status: 'idle' },
+      { status: 'idle' },
+      { status: 'succeeded', url: 'https://cdn/c.png' },
+    ])
+  })
 })
 
 describe('useDramaStore', () => {
@@ -113,5 +132,23 @@ describe('useDramaStore', () => {
       status: 'running',
       taskId: 't',
     })
+  })
+
+  it('patches one character without touching the others', () => {
+    useDramaStore.getState().addProject({
+      ...project([]),
+      characters: [
+        { id: 'a', name: 'A', appearance: 'x' },
+        { id: 'b', name: 'B', appearance: 'y' },
+      ],
+    })
+
+    useDramaStore.getState().updateCharacter('p', 'b', () => ({
+      portrait: { status: 'succeeded', url: 'https://cdn/b.png' },
+    }))
+
+    const [a, b] = useDramaStore.getState().projects[0].characters
+    expect(a).toEqual({ id: 'a', name: 'A', appearance: 'x' })
+    expect(b.portrait).toEqual({ status: 'succeeded', url: 'https://cdn/b.png' })
   })
 })

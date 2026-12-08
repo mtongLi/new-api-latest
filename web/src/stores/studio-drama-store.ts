@@ -21,6 +21,8 @@ import { persist } from 'zustand/middleware'
 
 import { DRAMA_PROJECT_LIMIT } from '@/features/studio/drama/constants'
 import type {
+  DramaCharacter,
+  DramaImage,
   DramaProject,
   DramaShot,
 } from '@/features/studio/drama/types'
@@ -38,12 +40,22 @@ type DramaStoreState = {
     shotId: string,
     patch: (shot: DramaShot) => Partial<DramaShot>
   ) => void
+  updateCharacter: (
+    projectId: string,
+    characterId: string,
+    patch: (character: DramaCharacter) => Partial<DramaCharacter>
+  ) => void
   removeProject: (id: string) => void
   setActive: (id: string | null) => void
 }
 
+/** A reload cannot resume an image request, and base64 images exceed the quota. */
+function isLostImage(image: DramaImage | undefined): boolean {
+  return Boolean(image && (image.ephemeral || image.status === 'running'))
+}
+
 /**
- * Shape projects for localStorage. Inline base64 frames are dropped (they
+ * Shape projects for localStorage. Inline base64 images are dropped (they
  * would exceed the quota), and work cut off by a reload goes back to idle:
  * a running frame request cannot resume, nor can a video submission that has
  * no task id yet. Video tasks with an id keep running so polling resumes.
@@ -51,8 +63,13 @@ type DramaStoreState = {
 export function toPersistedProjects(projects: DramaProject[]): DramaProject[] {
   return projects.map((project) => ({
     ...project,
+    characters: project.characters.map((character) =>
+      isLostImage(character.portrait)
+        ? { ...character, portrait: { status: 'idle' as const } }
+        : character
+    ),
     shots: project.shots.map((shot) => {
-      const imageLost = shot.image.ephemeral || shot.image.status === 'running'
+      const imageLost = isLostImage(shot.image)
       const videoLost = shot.video.status === 'running' && !shot.video.taskId
       if (!imageLost && !videoLost) return shot
       return {
@@ -98,6 +115,21 @@ export const useDramaStore = create<DramaStoreState>()(
               updatedAt: Date.now(),
               shots: project.shots.map((shot) =>
                 shot.id === shotId ? { ...shot, ...patch(shot) } : shot
+              ),
+            }
+          }),
+        })),
+      updateCharacter: (projectId, characterId, patch) =>
+        set((state) => ({
+          projects: state.projects.map((project) => {
+            if (project.id !== projectId) return project
+            return {
+              ...project,
+              updatedAt: Date.now(),
+              characters: project.characters.map((character) =>
+                character.id === characterId
+                  ? { ...character, ...patch(character) }
+                  : character
               ),
             }
           }),

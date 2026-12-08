@@ -41,6 +41,7 @@ import { DRAMA_STAGES } from '../constants'
 import { createDramaId } from '../prompts'
 import type { DramaProject, DramaStage } from '../types'
 import { useDramaPipeline, useDramaVideoPolling } from '../use-drama-pipeline'
+import { DramaCastBoard } from './drama-cast-board'
 import { DramaFinalCut } from './drama-final-cut'
 import { DramaProjectList } from './drama-project-list'
 import { DramaScriptEditor } from './drama-script-editor'
@@ -213,6 +214,17 @@ export function StudioDramaPanel() {
       )
     }
     if (stage === 'script') return <DramaScriptEditor project={project} />
+    if (stage === 'cast') {
+      return (
+        <DramaCastBoard
+          project={project}
+          disabled={!token.apiKey}
+          onDrawPortrait={(characterId) =>
+            void pipeline.generatePortrait(project.id, characterId)
+          }
+        />
+      )
+    }
     if (stage === 'final') return <DramaFinalCut project={project} />
     return (
       <DramaShotBoard
@@ -232,18 +244,56 @@ export function StudioDramaPanel() {
     const drawing = project.shots.some((shot) => shot.image.status === 'running')
     const filming = project.shots.some((shot) => shot.video.status === 'running')
     const total = project.shots.length
+    const cast = project.characters.length
+    const portraits = project.characters.filter(
+      (character) => character.portrait?.status === 'succeeded'
+    ).length
+    const designing = project.characters.some(
+      (character) => character.portrait?.status === 'running'
+    )
+    const drawStoryboard = () => {
+      advance(project, 'storyboard')
+      void pipeline.generateAllFrames(project.id, true)
+    }
 
     if (stage === 'script') {
+      if (cast === 0) {
+        return (
+          <ActionBar
+            hint={t('Edit anything above, then draw one frame per shot.')}
+            primary={t('Draw the storyboard ({{count}} images)', { count: total })}
+            onPrimary={drawStoryboard}
+            secondary={t('Rewrite the script')}
+            onSecondary={() => goTo('idea')}
+          />
+        )
+      }
       return (
         <ActionBar
-          hint={t('Edit anything above, then draw one frame per shot.')}
-          primary={t('Draw the storyboard ({{count}} images)', { count: total })}
+          hint={t('Edit anything above, then design a look for every character.')}
+          primary={t('Design the characters ({{count}} portraits)', { count: cast })}
           onPrimary={() => {
-            advance(project, 'storyboard')
-            void pipeline.generateAllFrames(project.id, true)
+            advance(project, 'cast')
+            void pipeline.generateAllPortraits(project.id, true)
           }}
           secondary={t('Rewrite the script')}
           onSecondary={() => goTo('idea')}
+        />
+      )
+    }
+    if (stage === 'cast') {
+      return (
+        <ActionBar
+          hint={t('{{done}} of {{total}} portraits ready. They keep characters consistent across frames.', {
+            done: portraits,
+            total: cast,
+          })}
+          busy={designing}
+          primary={t('Draw the storyboard ({{count}} images)', { count: total })}
+          primaryDisabled={designing}
+          onPrimary={drawStoryboard}
+          secondary={portraits < cast ? t('Draw missing portraits') : undefined}
+          onSecondary={() => void pipeline.generateAllPortraits(project.id, true)}
         />
       )
     }
@@ -285,11 +335,11 @@ export function StudioDramaPanel() {
       <div className='mx-auto w-full max-w-[1400px] min-w-0 flex-1 space-y-6 px-3 py-6 sm:px-6 sm:py-8 xl:px-10'>
         <StudioHero
           view='drama'
-          eyebrow={t('Idea → script → storyboard → shots → final cut')}
+          eyebrow={t('Idea → script → characters → storyboard → shots → final cut')}
           title={project?.title || t('Short drama')}
           description={
             project?.logline ||
-            t('Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.')
+            t('Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.')
           }
           actions={
             token.tokens.length > 0 ? (

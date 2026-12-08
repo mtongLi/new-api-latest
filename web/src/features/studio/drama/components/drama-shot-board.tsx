@@ -30,7 +30,8 @@ import { useShotVideoSource } from '../use-shot-video-source'
 
 type BoardMode = 'storyboard' | 'shots'
 
-function Pending(props: { text: string; detail?: string }) {
+/** Animated placeholder while an image or clip is being made. */
+export function DramaPending(props: { text: string; detail?: string }) {
   return (
     <div className='absolute inset-0' role='status'>
       <StudioArt
@@ -51,7 +52,7 @@ function Pending(props: { text: string; detail?: string }) {
   )
 }
 
-function Failed(props: { error?: string }) {
+export function DramaFailed(props: { error?: string }) {
   const { t } = useTranslation()
   return (
     <div
@@ -74,9 +75,9 @@ function ShotMedia(props: { project: DramaProject; shot: DramaShot; mode: BoardM
 
   if (props.mode === 'shots') {
     if (shot.video.status === 'running') {
-      return <Pending text={t('Filming...')} detail={shot.video.progress} />
+      return <DramaPending text={t('Filming...')} detail={shot.video.progress} />
     }
-    if (shot.video.status === 'failed') return <Failed error={shot.video.error} />
+    if (shot.video.status === 'failed') return <DramaFailed error={shot.video.error} />
     if (video.src) {
       return (
         <video
@@ -90,8 +91,8 @@ function ShotMedia(props: { project: DramaProject; shot: DramaShot; mode: BoardM
       )
     }
   }
-  if (shot.image.status === 'running') return <Pending text={t('Drawing...')} />
-  if (shot.image.status === 'failed') return <Failed error={shot.image.error} />
+  if (shot.image.status === 'running') return <DramaPending text={t('Drawing...')} />
+  if (shot.image.status === 'failed') return <DramaFailed error={shot.image.error} />
   if (shot.image.url) {
     return (
       <img
@@ -119,7 +120,7 @@ type DramaShotBoardProps = {
   disabled?: boolean
 }
 
-/** Steps 3 and 4: one card per shot with its frame or clip and a retry. */
+/** Steps 4 and 5: one card per shot with its frame or clip and a retry. */
 export function DramaShotBoard(props: DramaShotBoardProps) {
   const { t } = useTranslation()
   const project = props.project

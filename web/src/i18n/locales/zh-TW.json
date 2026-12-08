@@ -3263,7 +3263,6 @@
     "ID": "ID",
     "ID is empty": "ID 為空",
     "ID is empty!": "ID 為空！",
-    "Idea → script → storyboard → shots → final cut": "構思 → 劇本 → 分鏡 → 鏡頭 → 成片",
     "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.": "如果上游錯誤包含以下任何關鍵詞（不區分大小寫），渠道將自動停用。",
     "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.": "授權成功後，生成的 JSON 將插入金鑰欄位。您仍需儲存渠道以持久化。",
     "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing": "如果連接上游 One API 或 New API 中繼項目，除非您知道自己在做什麼，否則請使用 OpenAI 類型",
@@ -6944,7 +6943,6 @@
     "TTL (seconds)": "TTL（秒）",
     "Tune selection priority, testing, status handling, and request overrides.": "調整選擇優先級、測試、狀態處理和請求覆蓋。",
     "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.": "把一句提示詞或一張靜態畫面變成動態影像。在左側選擇模型，描述你想要的鏡頭。",
-    "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.": "把一句話想法變成多鏡頭短片：劇本、分鏡、鏡頭影片和成片，全部執行在你已經在用的模型上。",
     "Turnstile is enabled but site key is empty.": "Turnstile 已啟用但站點金鑰為空。",
     "Turnstile token is empty": "Turnstile token 為空",
     "Turnstile verification failed, please refresh and try again!": "Turnstile 驗證失敗，請重新整理後再試！",
@@ -7675,6 +7673,17 @@
     "Zhipu": "智譜",
     "Zhipu GLM": "智譜GLM",
     "Zhipu V4": "智譜 V4",
-    "Zoom": "縮放"
+    "Zoom": "縮放",
+    "Character portraits": "角色定妝",
+    "Portrait of {{name}}": "{{name}} 的定妝照",
+    "This script has no named characters. Continue to the storyboard.": "這個劇本沒有具名角色，可直接進入分鏡。",
+    "Edit anything above, then design a look for every character.": "可先修改上方內容，再為每個角色設計形象。",
+    "Design the characters ({{count}} portraits)": "設計角色形象（{{count}} 張定妝照）",
+    "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.": "已完成 {{done}}/{{total}} 張定妝照，用於保持各鏡頭中的人物一致。",
+    "Draw missing portraits": "補畫缺少的定妝照",
+    "Idea → script → characters → storyboard → shots → final cut": "構思 → 劇本 → 角色 → 分鏡 → 鏡頭 → 成片",
+    "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "把一句話想法變成多鏡頭短片：劇本、角色定妝、分鏡、鏡頭影片和成片，全部運行在你已經在用的模型上。",
+    "Medium shot, static": "中景，固定機位",
+    "Model Factory": "模型工廠"
   }
 }

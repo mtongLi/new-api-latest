@@ -19,12 +19,14 @@ For commercial licensing, please contact support@quantumnous.com
 import { describe, expect, it } from 'vitest'
 
 import {
+  buildCharacterPortraitPrompt,
   buildScriptMessages,
   buildShotImagePrompt,
   buildShotVideoPrompt,
   extractJsonObject,
   formatScreenplay,
   parseScript,
+  shotPortraitReferences,
 } from '../prompts'
 import type { DramaProject } from '../types'
 
@@ -103,7 +105,7 @@ describe('parseScript', () => {
 })
 
 describe('buildScriptMessages', () => {
-  it('asks for the exact shot count, frame and dialogue language', () => {
+  it('asks for the exact shot count, frame and one output language for every field', () => {
     const [system, user] = buildScriptMessages({
       logline: 'a loop',
       genre: 'suspense thriller',
@@ -117,7 +119,9 @@ describe('buildScriptMessages', () => {
     expect(system.content).toContain('hook')
     expect(user.content).toContain('exactly 7')
     expect(user.content).toContain('vertical 9:16')
-    expect(user.content).toContain('简体中文')
+    expect(user.content).toContain('Output language: 简体中文')
+    expect(system.content).not.toMatch(/visual bible in English|is an English/)
+    expect(system.content).toContain('appearance, visual, camera')
     expect(user.content).toContain('anime')
   })
 })
@@ -132,6 +136,17 @@ describe('shot prompts', () => {
     expect(prompt).not.toContain('Conductor')
     expect(prompt).toContain('Vertical composition')
     expect(prompt).toContain('no subtitles')
+  })
+
+  it('tells the frame model to follow reference portraits only when they are attached', () => {
+    const project = projectFrom(ANSWER)
+
+    expect(buildShotImagePrompt(project, project.shots[0], true)).toContain(
+      'character design sheets'
+    )
+    expect(buildShotImagePrompt(project, project.shots[0])).not.toContain(
+      'design sheets'
+    )
   })
 
   it('describes motion and lip sync in the clip prompt when the shot has a line', () => {
@@ -151,5 +166,38 @@ describe('shot prompts', () => {
     expect(text).toContain('最后一班地铁')
     expect(text).toContain('#1 (4s) Close-up, slow push in')
     expect(text).toContain('Lin: 又是这里？')
+  })
+})
+
+describe('character portraits', () => {
+  it('draws one character on a plain background with the appearance and style', () => {
+    const project = projectFrom(ANSWER)
+    const prompt = buildCharacterPortraitPrompt(project, project.characters[0])
+
+    expect(prompt).toContain('Character design sheet of Lin.')
+    expect(prompt).toContain('short black bob, red trench coat')
+    expect(prompt).toContain('One person only')
+    expect(prompt).toContain('photorealistic')
+  })
+
+  it('references finished portraits of visible characters only', () => {
+    const base = projectFrom(ANSWER)
+    const [lin, conductor] = base.characters
+    const project: DramaProject = {
+      ...base,
+      characters: [
+        { ...lin, portrait: { status: 'succeeded', url: 'https://cdn/lin.png' } },
+        { ...conductor, portrait: { status: 'succeeded', url: 'https://cdn/c.png' } },
+      ],
+    }
+    const pending: DramaProject = {
+      ...base,
+      characters: [{ ...lin, portrait: { status: 'running' } }, conductor],
+    }
+
+    expect(shotPortraitReferences(project, project.shots[0])).toEqual([
+      'https://cdn/lin.png',
+    ])
+    expect(shotPortraitReferences(pending, pending.shots[0])).toEqual([])
   })
 })

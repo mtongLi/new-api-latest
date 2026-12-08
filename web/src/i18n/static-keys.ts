@@ -957,6 +957,7 @@ export const STATIC_I18N_KEYS = [
   'A cinematic trailer cue with big drums, rising strings and a choir hit at the end.',
   'Story idea',
   'Script and shots',
+  'Character portraits',
   'Storyboard images',
   'Shot videos',
   'Final cut',

@@ -30,17 +30,27 @@ import {
 } from '../api'
 import { VIDEO_POLL_INTERVAL_MS } from '../constants'
 import { useStudioTokenKeyResolver } from '../hooks/use-studio-token'
-import { DRAMA_IMAGE_CONCURRENCY, DRAMA_SIZES } from './constants'
+import type { StudioAsset } from '../types'
 import {
+  DRAMA_IMAGE_CONCURRENCY,
+  DRAMA_PORTRAIT_SIZE,
+  DRAMA_SIZES,
+} from './constants'
+import {
+  buildCharacterPortraitPrompt,
   buildScriptMessages,
   buildShotImagePrompt,
   buildShotVideoPrompt,
   parseScript,
+  shotPortraitReferences,
   type ScriptRequest,
 } from './prompts'
 import type { DramaProject, DramaShot } from './types'
 
 const TERMINAL_POLL_STATUSES = new Set([400, 401, 403, 404])
+
+/** Failures a text-only retry cannot fix: bad key, no balance, rate limit. */
+const NO_FALLBACK_STATUSES = new Set([401, 402, 403, 429])
 
 function errorMessage(error: unknown): string {
   return error instanceof Error && error.message
@@ -80,6 +90,7 @@ export function useDramaPipeline(
 ) {
   const updateProject = useDramaStore((s) => s.updateProject)
   const updateShot = useDramaStore((s) => s.updateShot)
+  const updateCharacter = useDramaStore((s) => s.updateCharacter)
 
   const writeScript = useCallback(
     async (projectId: string, request: ScriptRequest) => {
@@ -94,7 +105,10 @@ export function useDramaPipeline(
       updateProject(project.id, {
         title: script.title || project.title,
         synopsis: script.synopsis,
-        characters: script.characters,
+        characters: script.characters.map((character) => ({
+          ...character,
+          portrait: { status: 'idle' },
+        })),
         shots: script.shots.map((shot) => ({
           ...shot,
           image: { status: 'idle' },
@@ -107,6 +121,57 @@ export function useDramaPipeline(
     [apiKey, updateProject]
   )
 
+  const generatePortrait = useCallback(
+    async (projectId: string, characterId: string) => {
+      const project = findProject(projectId)
+      const character = project?.characters.find(
+        (item) => item.id === characterId
+      )
+      if (!project || !character || !apiKey) return
+      updateCharacter(project.id, characterId, () => ({
+        portrait: { status: 'running' },
+      }))
+      try {
+        const [asset] = await generateImages(apiKey, {
+          model: project.models.image,
+          prompt: buildCharacterPortraitPrompt(project, character),
+          size: DRAMA_PORTRAIT_SIZE,
+          n: 1,
+          references: [],
+        })
+        updateCharacter(project.id, characterId, () => ({
+          portrait: {
+            status: 'succeeded',
+            url: asset.url,
+            ephemeral: asset.ephemeral,
+          },
+        }))
+      } catch (error) {
+        updateCharacter(project.id, characterId, () => ({
+          portrait: { status: 'failed', error: errorMessage(error) },
+        }))
+      }
+    },
+    [apiKey, updateCharacter]
+  )
+
+  const generateAllPortraits = useCallback(
+    async (projectId: string, onlyMissing: boolean) => {
+      const project = findProject(projectId)
+      if (!project) return
+      const targets = project.characters
+        .filter(
+          (character) =>
+            !onlyMissing || character.portrait?.status !== 'succeeded'
+        )
+        .map((character) => character.id)
+      await runLimited(targets, DRAMA_IMAGE_CONCURRENCY, (characterId) =>
+        generatePortrait(projectId, characterId)
+      )
+    },
+    [generatePortrait]
+  )
+
   const generateFrame = useCallback(
     async (projectId: string, shotId: string) => {
       const project = findProject(projectId)
@@ -117,14 +182,32 @@ export function useDramaPipeline(
         // A new frame invalidates the clip made from the old one.
         video: { status: 'idle' },
       }))
+      const request = {
+        model: project.models.image,
+        size: DRAMA_SIZES[project.aspect].image,
+        n: 1,
+      }
+      const references = shotPortraitReferences(project, shot)
       try {
-        const [asset] = await generateImages(apiKey, {
-          model: project.models.image,
-          prompt: buildShotImagePrompt(project, shot),
-          size: DRAMA_SIZES[project.aspect].image,
-          n: 1,
-          references: [],
-        })
+        let asset: StudioAsset
+        try {
+          ;[asset] = await generateImages(apiKey, {
+            ...request,
+            prompt: buildShotImagePrompt(project, shot, references.length > 0),
+            references,
+          })
+        } catch (error) {
+          // Image models without an edits endpoint, or portraits the browser
+          // cannot fetch, fall back to the written cast description.
+          const status = (error as { status?: number }).status
+          const retryable = status == null || !NO_FALLBACK_STATUSES.has(status)
+          if (references.length === 0 || !retryable) throw error
+          ;[asset] = await generateImages(apiKey, {
+            ...request,
+            prompt: buildShotImagePrompt(project, shot),
+            references: [],
+          })
+        }
         updateShot(project.id, shotId, () => ({
           image: {
             status: 'succeeded',
@@ -205,6 +288,8 @@ export function useDramaPipeline(
 
   return {
     writeScript,
+    generatePortrait,
+    generateAllPortraits,
     generateFrame,
     generateAllFrames,
     generateClip,

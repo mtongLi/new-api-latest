@@ -38,12 +38,11 @@ export type TopNavLink = {
  * Backend format example (stringified JSON):
  * {
  *   home: true,
- *   console: true,
+ *   studio: true,
  *   pricing: { enabled: true, requireAuth: false },
- *   rankings: { enabled: true, requireAuth: false },
- *   docs: true,
  *   about: true
  * }
+ * The console, rankings and docs modules are not shown in the top navigation.
  */
 export function useTopNavLinks(): TopNavLink[] {
   const { t } = useTranslation()
@@ -57,9 +56,6 @@ export function useTopNavLinks(): TopNavLink[] {
     )
   }, [status])
 
-  // Documentation link (may be external)
-  const docsLink: string | undefined = status?.docs_link as string | undefined
-
   const isAuthed = !!auth?.user
 
   const links: TopNavLink[] = []
@@ -70,56 +66,21 @@ export function useTopNavLinks(): TopNavLink[] {
     links.push({ title: t('Products'), href: '/', hash: 'services' })
   }
 
-  // Studio -> creation workspace, a top-level entry placed left of the Models
-  // dropdown. Visitors may browse it; sign-in is asked for on submit.
+  // Studio -> creation workspace. Visitors may browse it; sign-in is asked
+  // for on submit.
   if (modules?.studio !== false) {
     links.push({ title: t('Studio'), href: '/studio' })
   }
 
-  // Model platform entries are grouped into one dropdown in the public header
-  const massGroup = t('Models')
-
-  // Console -> /dashboard (new console path)
-  if (modules?.console !== false) {
-    links.push({ title: t('Console'), href: '/dashboard', group: massGroup })
-  }
-
-  // Pricing
+  // Model Factory -> the model square, a single top-level entry. Console,
+  // rankings and docs are not listed in the top navigation.
   const pricing = modules?.pricing
   if (pricing && typeof pricing === 'object' && pricing.enabled) {
-    const requiresAuth = pricing.requireAuth && !isAuthed
     links.push({
-      title: t('Model Square'),
+      title: t('Model Factory'),
       href: '/pricing',
-      requiresAuth,
-      group: massGroup,
+      requiresAuth: pricing.requireAuth && !isAuthed,
     })
-  }
-
-  // Rankings
-  const rankings = modules?.rankings
-  if (rankings && typeof rankings === 'object' && rankings.enabled) {
-    const requiresAuth = rankings.requireAuth && !isAuthed
-    links.push({
-      title: t('Rankings'),
-      href: '/rankings',
-      requiresAuth,
-      group: massGroup,
-    })
-  }
-
-  // Docs (supports external links)
-  if (modules?.docs !== false) {
-    if (docsLink) {
-      links.push({
-        title: t('Docs'),
-        href: docsLink,
-        external: true,
-        group: massGroup,
-      })
-    } else {
-      links.push({ title: t('Docs'), href: '/docs', group: massGroup })
-    }
   }
 
   // About

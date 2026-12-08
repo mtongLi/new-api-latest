@@ -34,7 +34,7 @@ type DramaStepperProps = {
   onSelect: (stage: DramaStage) => void
 }
 
-/** Five-step progress bar; reached steps are clickable to go back. */
+/** Pipeline progress bar; reached steps are clickable to go back. */
 export function DramaStepper(props: DramaStepperProps) {
   const { t } = useTranslation()
   const accent = STUDIO_ACCENTS.drama

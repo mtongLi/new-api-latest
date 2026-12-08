@@ -3263,7 +3263,6 @@
     "ID": "ID",
     "ID is empty": "L'ID est vide",
     "ID is empty!": "L’ID est vide !",
-    "Idea → script → storyboard → shots → final cut": "Idée → scénario → storyboard → plans → montage",
     "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.": "Si une erreur en amont contient l'un de ces mots-clés (insensible à la casse), le canal sera désactivé automatiquement.",
     "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.": "Si l'autorisation réussit, le JSON généré sera inséré dans le champ clé. Vous devez encore enregistrer le canal pour le conserver.",
     "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing": "Si vous vous connectez à des projets de relais One API ou New API en amont, utilisez le type OpenAI à la place sauf si vous savez ce que vous faites",
@@ -6944,7 +6943,6 @@
     "TTL (seconds)": "TTL (secondes)",
     "Tune selection priority, testing, status handling, and request overrides.": "Ajustez la priorité de sélection, les tests, la gestion des statuts et les surcharges de requête.",
     "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.": "Transformez un prompt ou une image fixe en mouvement. Choisissez un modèle à gauche et décrivez le plan.",
-    "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.": "Transformez une idée en court métrage multi-plans : scénario, storyboard, vidéos de plans et montage final, avec les modèles que vous utilisez déjà.",
     "Turnstile is enabled but site key is empty.": "Turnstile est activé mais la clé du site est vide.",
     "Turnstile token is empty": "Le jeton Turnstile est vide",
     "Turnstile verification failed, please refresh and try again!": "La vérification Turnstile a échoué, veuillez actualiser et réessayer !",
@@ -7675,6 +7673,17 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Character portraits": "Portraits des personnages",
+    "Portrait of {{name}}": "Portrait de {{name}}",
+    "This script has no named characters. Continue to the storyboard.": "Ce script ne contient aucun personnage nommé. Passez directement au storyboard.",
+    "Edit anything above, then design a look for every character.": "Modifiez ce qui précède, puis concevez l’apparence de chaque personnage.",
+    "Design the characters ({{count}} portraits)": "Concevoir les personnages ({{count}} portraits)",
+    "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.": "{{done}} portraits sur {{total}} prêts. Ils gardent les personnages cohérents d’une image à l’autre.",
+    "Draw missing portraits": "Dessiner les portraits manquants",
+    "Idea → script → characters → storyboard → shots → final cut": "Idée → script → personnages → storyboard → plans → montage final",
+    "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Transformez une idée en court métrage multiplan : script, portraits des personnages, storyboard, vidéos des plans et montage final, avec les modèles que vous utilisez déjà.",
+    "Medium shot, static": "Plan moyen, fixe",
+    "Model Factory": "Usine de modèles"
   }
 }

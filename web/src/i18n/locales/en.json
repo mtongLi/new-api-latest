@@ -3263,7 +3263,6 @@
     "ID": "ID",
     "ID is empty": "ID is empty",
     "ID is empty!": "ID is empty!",
-    "Idea → script → storyboard → shots → final cut": "Idea → script → storyboard → shots → final cut",
     "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.": "If an upstream error contains any of these keywords (case insensitive), the channel will be disabled automatically.",
     "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.": "If authorization succeeds, the generated JSON will be inserted into the key field. You still need to save the channel to persist it.",
     "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing": "If connecting to upstream One API or New API relay projects, use OpenAI type instead unless you know what you are doing",
@@ -6944,7 +6943,6 @@
     "TTL (seconds)": "TTL (seconds)",
     "Tune selection priority, testing, status handling, and request overrides.": "Tune selection priority, testing, status handling, and request overrides.",
     "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.": "Turn a prompt or a still frame into motion. Pick a model on the left and describe the shot.",
-    "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.": "Turn one idea into a multi-shot short film: script, storyboard, shot videos and a final cut, all running on the models you already use.",
     "Turnstile is enabled but site key is empty.": "Turnstile is enabled but site key is empty.",
     "Turnstile token is empty": "Turnstile token is empty",
     "Turnstile verification failed, please refresh and try again!": "Turnstile verification failed, please refresh and try again!",
@@ -7675,6 +7673,17 @@
     "Zhipu": "Zhipu",
     "Zhipu GLM": "Zhipu GLM",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "Character portraits": "Character portraits",
+    "Portrait of {{name}}": "Portrait of {{name}}",
+    "This script has no named characters. Continue to the storyboard.": "This script has no named characters. Continue to the storyboard.",
+    "Edit anything above, then design a look for every character.": "Edit anything above, then design a look for every character.",
+    "Design the characters ({{count}} portraits)": "Design the characters ({{count}} portraits)",
+    "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.": "{{done}} of {{total}} portraits ready. They keep characters consistent across frames.",
+    "Draw missing portraits": "Draw missing portraits",
+    "Idea → script → characters → storyboard → shots → final cut": "Idea → script → characters → storyboard → shots → final cut",
+    "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.": "Turn one idea into a multi-shot short film: script, character portraits, storyboard, shot videos and a final cut, all running on the models you already use.",
+    "Medium shot, static": "Medium shot, static",
+    "Model Factory": "Model Factory"
   }
 }
