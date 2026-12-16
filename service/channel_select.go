@@ -362,7 +362,7 @@ func SelectChannelForRequest(c *gin.Context, modelName string, retry *RetryParam
 				ClearCurrentChannelAffinityCache(c)
 			}
 			if !affinityUsable && RequestPolicy(c).SessionMode == "strict" {
-				return nil, "", &ChannelSelectError{StatusCode: http.StatusServiceUnavailable, Message: "strict_session_binding_unavailable"}
+				return nil, "", &ChannelSelectError{StatusCode: http.StatusConflict, Message: "strict_session_binding_unavailable"}
 			}
 		}
 	}

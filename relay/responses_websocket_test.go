@@ -385,7 +385,7 @@ func TestSelectResponsesWSChannelHonorsStrictSessionBinding(t *testing.T) {
 	channel, apiErr := selectResponsesWSChannel(strict, "ws-model", &service.RetryParam{Ctx: strict, ModelName: "ws-model", TokenGroup: "default", Retry: common.GetPointer(0)})
 	require.NotNil(t, apiErr)
 	assert.Nil(t, channel)
-	assert.Equal(t, http.StatusServiceUnavailable, apiErr.StatusCode)
+	assert.Equal(t, http.StatusConflict, apiErr.StatusCode)
 	assert.False(t, service.ShouldRetryRelayError(strict, apiErr, 2))
 	_, found = service.GetPreferredChannelByAffinity(seed, "ws-model", "default")
 	assert.False(t, found, "an unusable binding is cleared unless keep_on_channel_disabled is set")
