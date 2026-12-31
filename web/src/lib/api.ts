@@ -76,12 +76,14 @@ export async function getUpstreamBalance(): Promise<{
   return (res.data ?? null) as never
 }
 
-export async function getUserModels(): Promise<{
+export async function getUserModels(group?: string): Promise<{
   success: boolean
   message?: string
   data?: string[]
 }> {
-  const res = await api.get('/api/user/models')
+  const res = group
+    ? await api.get('/api/user/models', { params: { group } })
+    : await api.get('/api/user/models')
   return res.data
 }
 
